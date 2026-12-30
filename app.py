@@ -4,7 +4,6 @@ from streamlit_gsheets import GSheetsConnection
 
 st.set_page_config(page_title="Compra Familiar", page_icon="🛒", layout="centered")
 
-# Estilos CSS ligeros para mejorar botones y lectura en móvil
 st.markdown(
     """
     <style>
@@ -22,16 +21,29 @@ st.markdown(
 
 conn = st.connection("gsheets", type=GSheetsConnection)
 
-def cargar_datos():
+COLS_LISTA = [
+    "producto",
+    "categoria",
+    "cantidad",
+    "en_carrito",
+    "nombre_lista",
+]
+
+
+def leer_desde_google():
   lista = conn.read(worksheet="ListaActual", ttl=0).dropna(how="all")
   catalogo = conn.read(worksheet="Catalogo", ttl=0).dropna(how="all")
 
   if not lista.empty:
-    lista["en_carrito"] = lista["en_carrito"].astype(bool)
-  else:
-    lista = pd.DataFrame(
-        columns=["producto", "categoria", "cantidad", "en_carrito"]
+    if "nombre_lista" not in lista.columns:
+      lista["nombre_lista"] = "General"
+    lista["nombre_lista"] = (
+        lista["nombre_lista"].fillna("General").replace("", "General")
     )
+    lista["en_carrito"] = lista["en_carrito"].astype(bool)
+    lista = lista[COLS_LISTA]
+  else:
+    lista = pd.DataFrame(columns=COLS_LISTA)
 
   if catalogo.empty:
     catalogo = pd.DataFrame(
@@ -43,64 +55,167 @@ def cargar_datos():
         .fillna(1)
         .astype(int)
     )
-  return lista, catalogo
 
-def guardar_lista(df):
+  st.session_state.todas_listas_df = lista
+  st.session_state.catalogo_df = catalogo
+
+  listas_en_sheet = sorted(lista["nombre_lista"].unique().tolist())
+  if not listas_en_sheet:
+    listas_en_sheet = ["General"]
+  if "listas_disponibles" not in st.session_state:
+    st.session_state.listas_disponibles = listas_en_sheet
+  else:
+    st.session_state.listas_disponibles = sorted(
+        list(set(st.session_state.listas_disponibles + listas_en_sheet))
+    )
+
+
+if (
+    "todas_listas_df" not in st.session_state
+    or "catalogo_df" not in st.session_state
+):
+  leer_desde_google()
+
+
+def guardar_todas_listas(df):
+  st.session_state.todas_listas_df = df
   conn.update(worksheet="ListaActual", data=df)
 
+
 def guardar_catalogo(df):
+  st.session_state.catalogo_df = df
   conn.update(worksheet="Catalogo", data=df)
 
-def añadir_producto(prod, cat, cant, lista_df, catalogo_df):
+
+def anadir_producto(prod, cat, cant, lista_activa):
   prod_final = prod.strip().capitalize()
   cat_final = cat.strip().capitalize()
 
-  # Si ya está en la lista actual y no está tachado, avisar o sumar; aquí lo añadimos
   nuevo_row = pd.DataFrame([{
       "producto": prod_final,
       "categoria": cat_final,
       "cantidad": cant,
       "en_carrito": False,
+      "nombre_lista": lista_activa,
   }])
-  lista_df = pd.concat([lista_df, nuevo_row], ignore_index=True)
-  guardar_lista(lista_df)
+  nueva_total = pd.concat(
+      [st.session_state.todas_listas_df, nuevo_row], ignore_index=True
+  )
+  guardar_todas_listas(nueva_total)
 
-  if prod_final in catalogo_df["producto"].values:
-    catalogo_df.loc[
-        catalogo_df["producto"] == prod_final, "veces_comprado"
-    ] += 1
-    catalogo_df.loc[catalogo_df["producto"] == prod_final, "categoria"] = (
-        cat_final
-    )
+  cat_df = st.session_state.catalogo_df.copy()
+  if prod_final in cat_df["producto"].values:
+    cat_df.loc[cat_df["producto"] == prod_final, "veces_comprado"] += 1
+    cat_df.loc[cat_df["producto"] == prod_final, "categoria"] = cat_final
   else:
     nuevo_cat = pd.DataFrame([{
         "producto": prod_final,
         "categoria": cat_final,
         "veces_comprado": 1,
     }])
-    catalogo_df = pd.concat([catalogo_df, nuevo_cat], ignore_index=True)
-  guardar_catalogo(catalogo_df)
+    cat_df = pd.concat([cat_df, nuevo_cat], ignore_index=True)
+  guardar_catalogo(cat_df)
 
-lista_df, catalogo_df = cargar_datos()
 
-st.title("🛒 Compra Familiar")
+todas_listas_df = st.session_state.todas_listas_df
+catalogo_df = st.session_state.catalogo_df
 
-# Pestañas superiores estilo app móvil
+col_tit, col_sync = st.columns([4, 1])
+col_tit.title("🛒 Compra Familiar")
+if col_sync.button(
+    "🔄", help="Sincronizar con Google Drive", width="stretch"
+):
+  leer_desde_google()
+  st.toast("¡Sincronizado con Drive!", icon="☁️")
+  st.rerun()
+
+with st.container(border=True):
+  c_sel, c_new = st.columns([3, 2])
+  lista_activa = c_sel.selectbox(
+      "📋 Lista activa:",
+      st.session_state.listas_disponibles,
+      key="selector_lista_activa",
+  )
+
+  with c_new.popover("➕ Gestionar listas", width="stretch"):
+    nueva_nombre = st.text_input(
+        "Crear lista vacía:", placeholder="Ej. Mercadona, Frutería..."
+    )
+    if st.button("Crear lista vacía", type="primary", width="stretch"):
+      if nueva_nombre.strip():
+        nombre_limpio = nueva_nombre.strip().capitalize()
+        if nombre_limpio not in st.session_state.listas_disponibles:
+          st.session_state.listas_disponibles.append(nombre_limpio)
+          st.session_state.listas_disponibles.sort()
+        st.session_state.selector_lista_activa = nombre_limpio
+        st.rerun()
+
+    st.divider()
+    st.markdown("**📋 Duplicar lista existente**")
+    lista_origen = st.selectbox(
+        "Copiar productos de:",
+        st.session_state.listas_disponibles,
+        index=st.session_state.listas_disponibles.index(lista_activa),
+        key="origen_duplicado",
+    )
+    nombre_copia = st.text_input(
+        "Nombre de la copia:",
+        value=f"{lista_origen} (Copia)",
+        key="nombre_duplicado",
+    )
+    if st.button("Duplicar lista", width="stretch"):
+      if nombre_copia.strip():
+        destino_limpio = nombre_copia.strip().capitalize()
+        items_origen = todas_listas_df[
+            todas_listas_df["nombre_lista"] == lista_origen
+        ].copy()
+
+        if not items_origen.empty:
+          items_origen["nombre_lista"] = destino_limpio
+          items_origen["en_carrito"] = False
+          sin_destino = todas_listas_df[
+              todas_listas_df["nombre_lista"] != destino_limpio
+          ]
+          nueva_total = pd.concat(
+              [sin_destino, items_origen], ignore_index=True
+          )
+          guardar_todas_listas(nueva_total)
+
+        if destino_limpio not in st.session_state.listas_disponibles:
+          st.session_state.listas_disponibles.append(destino_limpio)
+          st.session_state.listas_disponibles.sort()
+
+        st.session_state.selector_lista_activa = destino_limpio
+        st.toast(f"Lista '{destino_limpio}' creada", icon="📋")
+        st.rerun()
+
+    if len(st.session_state.listas_disponibles) > 1:
+      st.divider()
+      if st.button(f"🗑️ Eliminar '{lista_activa}'", width="stretch"):
+        restantes = todas_listas_df[
+            todas_listas_df["nombre_lista"] != lista_activa
+        ].reset_index(drop=True)
+        guardar_todas_listas(restantes)
+        st.session_state.listas_disponibles.remove(lista_activa)
+        st.rerun()
+lista_df = todas_listas_df[
+    todas_listas_df["nombre_lista"] == lista_activa
+].copy()
+
 tab_comprar, tab_preparar, tab_catalogo = st.tabs(
     ["🛍️ Comprando", "📝 Preparar Lista", "⚙️ Catálogo"]
 )
 
-# ==========================================
-# PESTAÑA 1: COMPRANDO (Vista principal en el súper)
-# ==========================================
 with tab_comprar:
   if lista_df.empty:
-    st.info("Tu lista está vacía. Ve a **📝 Preparar Lista** para añadir cosas.")
+    st.info(
+        f"La lista **{lista_activa}** está vacía. Ve a **📝 Preparar Lista**"
+        " para añadir productos."
+    )
   else:
     pendientes = lista_df[~lista_df["en_carrito"]]
     comprados = lista_df[lista_df["en_carrito"]]
 
-    # Resumen visual arriba
     m1, m2, m3 = st.columns(3)
     m1.metric("Pendientes", len(pendientes))
     m2.metric("En carrito", len(comprados))
@@ -110,7 +225,7 @@ with tab_comprar:
     st.divider()
 
     if pendientes.empty:
-      st.success("🎉 ¡Ya tienes todo en el carrito!")
+      st.success(f"🎉 ¡Compra de '{lista_activa}' completada!")
     else:
       for cat in sorted(pendientes["categoria"].unique()):
         with st.container(border=True):
@@ -122,10 +237,10 @@ with tab_comprar:
             if st.checkbox(
                 f"**{row['producto']}** — `{row['cantidad']}`",
                 value=False,
-                key=f"chk_{idx}",
+                key=f"chk_{lista_activa}_{idx}",
             ):
-              lista_df.at[idx, "en_carrito"] = True
-              guardar_lista(lista_df)
+              todas_listas_df.at[idx, "en_carrito"] = True
+              guardar_todas_listas(todas_listas_df)
               st.rerun()
 
     if not comprados.empty:
@@ -136,28 +251,30 @@ with tab_comprar:
           if not st.checkbox(
               f"~~{row['producto']} ({row['cantidad']})~~",
               value=True,
-              key=f"unchk_{idx}",
+              key=f"unchk_{lista_activa}_{idx}",
           ):
-            lista_df.at[idx, "en_carrito"] = False
-            guardar_lista(lista_df)
+            todas_listas_df.at[idx, "en_carrito"] = False
+            guardar_todas_listas(todas_listas_df)
             st.rerun()
 
         st.divider()
         if st.button(
-            "🏁 Finalizar compra (Borrar tachados)",
+            "🏁 Finalizar compra (Borrar tachados de esta lista)",
             type="primary",
             width="stretch",
         ):
-          lista_df = lista_df[~lista_df["en_carrito"]].reset_index(drop=True)
-          guardar_lista(lista_df)
+          condicion_mantener = ~(
+              (todas_listas_df["nombre_lista"] == lista_activa)
+              & (todas_listas_df["en_carrito"])
+          )
+          nueva_total = todas_listas_df[condicion_mantener].reset_index(
+              drop=True
+          )
+          guardar_todas_listas(nueva_total)
           st.rerun()
 
-# ==========================================
-# PESTAÑA 2: PREPARAR LISTA
-# ==========================================
 with tab_preparar:
-  # Añadir rápido desde historial (1 toque)
-  st.subheader("⚡ Añadir desde habituales")
+  st.subheader(f"⚡ Añadir a '{lista_activa}'")
   opciones_desplegable = ["Selecciona un producto habitual..."]
   mapa_catalogo = {}
 
@@ -183,16 +300,15 @@ with tab_preparar:
   if col_btn.button("➕", width="stretch", type="primary"):
     if seleccion != "Selecciona un producto habitual...":
       prod_pre, cat_pre = mapa_catalogo[seleccion]
-      añadir_producto(prod_pre, cat_pre, cant_rapida, lista_df, catalogo_df)
+      anadir_producto(prod_pre, cat_pre, cant_rapida, lista_activa)
       st.rerun()
 
-  # Añadir producto nuevo
   with st.expander("🆕 Añadir producto nuevo o crear categoría"):
     categorias_existentes = sorted(
         list(
             set(
                 catalogo_df["categoria"].dropna().tolist()
-                + lista_df["categoria"].dropna().tolist()
+                + todas_listas_df["categoria"].dropna().tolist()
                 + [
                     "Frutería",
                     "Lácteos",
@@ -220,13 +336,10 @@ with tab_preparar:
       if st.form_submit_button("Guardar y añadir", width="stretch"):
         if prod_nuevo.strip():
           cat_final = cat_nueva.strip() if cat_nueva.strip() else cat_select
-          añadir_producto(
-              prod_nuevo, cat_final, cant_nueva, lista_df, catalogo_df
-          )
+          anadir_producto(prod_nuevo, cat_final, cant_nueva, lista_activa)
           st.rerun()
 
-  # Acciones masivas
-  with st.expander("🔄 Generar lista automática o vaciar"):
+  with st.expander("🔄 Cargar habituales o vaciar esta lista"):
     ca, cb = st.columns(2)
     if ca.button("✨ Cargar Top 15 habituales", width="stretch"):
       if not catalogo_df.empty:
@@ -238,23 +351,28 @@ with tab_preparar:
             "categoria": top["categoria"],
             "cantidad": "1",
             "en_carrito": False,
+            "nombre_lista": lista_activa,
         })
-        lista_df = (
-            pd.concat([lista_df, nuevos])
-            .drop_duplicates(subset=["producto"])
-            .reset_index(drop=True)
+        otras_listas = todas_listas_df[
+            todas_listas_df["nombre_lista"] != lista_activa
+        ]
+        actual_combinada = pd.concat([lista_df, nuevos]).drop_duplicates(
+            subset=["producto"]
         )
-        guardar_lista(lista_df)
+        nueva_total = pd.concat(
+            [otras_listas, actual_combinada], ignore_index=True
+        )
+        guardar_todas_listas(nueva_total)
         st.rerun()
-    if cb.button("🗑️ Vaciar toda la lista", width="stretch"):
-      lista_df = pd.DataFrame(
-          columns=["producto", "categoria", "cantidad", "en_carrito"]
-      )
-      guardar_lista(lista_df)
+    if cb.button(f"🗑️ Vaciar '{lista_activa}'", width="stretch"):
+      otras_listas = todas_listas_df[
+          todas_listas_df["nombre_lista"] != lista_activa
+      ].reset_index(drop=True)
+      guardar_todas_listas(otras_listas)
       st.rerun()
 
   st.divider()
-  st.subheader("✏️ Editar lista actual")
+  st.subheader(f"✏️ Editar '{lista_activa}'")
   if not lista_df.empty:
     lista_ordenada = lista_df.sort_values(
         by=["categoria", "producto"]
@@ -263,18 +381,22 @@ with tab_preparar:
         lista_ordenada[["categoria", "producto", "cantidad", "en_carrito"]],
         num_rows="dynamic",
         width="stretch",
-        key="editor_lista",
+        key=f"editor_lista_{lista_activa}",
     )
     if st.button("💾 Guardar cambios de edición", width="stretch"):
-      guardar_lista(edited_df)
+      edited_df["nombre_lista"] = lista_activa
+      otras_listas = todas_listas_df[
+          todas_listas_df["nombre_lista"] != lista_activa
+      ]
+      nueva_total = pd.concat(
+          [otras_listas, edited_df[COLS_LISTA]], ignore_index=True
+      )
+      guardar_todas_listas(nueva_total)
       st.toast("¡Lista actualizada!", icon="✅")
       st.rerun()
   else:
-    st.caption("No hay productos en la lista todavía.")
+    st.caption("No hay productos en esta lista todavía.")
 
-# ==========================================
-# PESTAÑA 3: CATÁLOGO
-# ==========================================
 with tab_catalogo:
   st.subheader("⚙️ Gestionar historial y categorías")
   st.caption(
