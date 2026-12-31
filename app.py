@@ -22,7 +22,8 @@ header[data-testid="stHeader"] { display: none !important; }
 .main .block-container,
 [data-testid="stMainBlockContainer"],
 [data-testid="stAppViewContainer"] > section > div,
-section[data-testid="stMain"] > div {
+section[data-testid="stMain"] > div,
+.block-container {
     width: 100% !important;
     max-width: 100% !important;
     padding-top: 0.75rem !important;
@@ -32,7 +33,9 @@ section[data-testid="stMain"] > div {
 }
 
 /* Reducir espacio vertical entre bloques y forzar ancho completo en contenedores verticales */
-[data-testid="stVerticalBlock"] {
+[data-testid="stVerticalBlock"],
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stElementContainer"] {
     gap: 0.3rem !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -210,16 +213,17 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
 }
 
 /* =====================================================================
-   MODO LISTA: ANCHO COMPLETO DE PANTALLA
-   Izquierda: Icono 60x60 | Derecha: Línea 1 Nombre (1 línea), Línea 2 Control
+   MODO LISTA: ANCHO COMPLETO DE PANTALLA (100% REAL)
+   Izquierda: Icono 60x60 | Separación >= 12px | Derecha: Línea 1 Nombre, Línea 2 Control
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.item-row) {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    gap: 12px !important;
+    gap: 0 !important;
     width: 100% !important;
+    min-width: 100% !important;
     max-width: 100% !important;
     min-height: 64px !important;
     margin: 2px 0 !important;
@@ -262,37 +266,41 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-tes
     line-height: 1 !important;
 }
 
-/* Columna 2: Ocupa TODO el ancho restante de la pantalla */
+/* Columna 2: Ocupa TODO el ancho restante y deja 14px de separación del icono */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
-    flex: 1 1 0% !important;
-    width: 100% !important;
+    flex: 1 1 auto !important;
+    width: calc(100% - 60px) !important;
     min-width: 0 !important;
-    max-width: 100% !important;
-    padding: 0 !important;
+    max-width: none !important;
+    padding: 0 0 0 14px !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlockBorderWrapper"] {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
     width: 100% !important;
+    min-width: 100% !important;
     max-width: 100% !important;
-    gap: 6px !important;
+    gap: 5px !important;
     margin: 0 !important;
     padding: 0 !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stElementContainer"] {
     width: 100% !important;
+    min-width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 
-/* LÍNEA 1: Nombre del producto en una sola línea (sin envolver verticalmente) */
+/* LÍNEA 1: Nombre del producto en una sola línea a ancho completo */
 div[data-testid="stColumn"]:has(.prod-name-marker) div[data-testid="stButton"],
 div[data-testid="stColumn"]:has(.prod-name-marker) button {
     width: 100% !important;
+    min-width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -309,12 +317,12 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button:active {
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    height: 26px !important;
-    min-height: 26px !important;
+    height: 24px !important;
+    min-height: 24px !important;
     color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
     font-size: 1.02rem !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
     text-align: left !important;
     white-space: nowrap !important;
     word-break: keep-all !important;
@@ -331,7 +339,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
     text-align: left !important;
     white-space: nowrap !important;
     word-break: keep-all !important;
@@ -346,7 +354,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     max-width: 100% !important;
     font-weight: 700;
     font-size: 1.02rem;
-    line-height: 1.25;
+    line-height: 1.2;
     height: 24px;
     white-space: nowrap !important;
     word-break: keep-all !important;
@@ -359,7 +367,8 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
 }
 
 /* =====================================================================
-   LÍNEA 2: CONTROL DE CANTIDAD [- | valor | +] ENTERO Y PERFILADO
+   LÍNEA 2: CONTROL DE CANTIDAD [- | valor | +]
+   Ancho 143px y altura compacta (26px)
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     box-sizing: border-box !important;
@@ -368,24 +377,27 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: 0 !important;
-    width: 132px !important;
-    min-width: 132px !important;
-    max-width: 132px !important;
-    height: 34px !important;
-    min-height: 34px !important;
+    width: 143px !important;
+    min-width: 143px !important;
+    max-width: 143px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    max-height: 26px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 1.5px solid rgba(130, 140, 150, 0.65) !important;
-    border-radius: 8px !important;
+    border-radius: 7px !important;
     overflow: hidden !important;
     background-color: rgba(130, 140, 150, 0.05) !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div[data-testid="stColumn"] {
-    flex: 0 0 43px !important;
-    width: 43px !important;
-    min-width: 43px !important;
-    max-width: 43px !important;
-    height: 100% !important;
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
     padding: 0 !important;
     margin: 0 !important;
     display: flex !important;
@@ -400,8 +412,10 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stMarkdo
     padding: 0 !important;
     gap: 0 !important;
     width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
+    min-width: 100% !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
 }
 
 div[data-testid="stColumn"]:has(.qty-minus-marker) button,
@@ -411,15 +425,16 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     margin: 0 !important;
     width: 100% !important;
     min-width: 0 !important;
-    height: 100% !important;
-    min-height: 0 !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
     background-color: transparent !important;
     color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
-    font-size: 1.15rem !important;
+    font-size: 1.05rem !important;
     line-height: 1 !important;
     display: flex !important;
     align-items: center !important;
@@ -456,13 +471,15 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button p {
     align-items: center !important;
     justify-content: center !important;
     width: 100% !important;
-    height: 100% !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
     margin: 0 !important;
     padding: 0 !important;
     background-color: rgba(130, 140, 150, 0.14);
     border: none !important;
     font-weight: 700;
-    font-size: 0.96rem;
+    font-size: 0.9rem;
     line-height: 1;
     color: var(--text-color, inherit);
 }
