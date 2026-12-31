@@ -240,10 +240,10 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) {
     padding: 0 !important;
     border-bottom: 1px solid rgba(130, 140, 150, 0.18) !important;
 }
-/* Streamlit añade envoltorios intermedios: ninguno debe estrechar la fila. */
+/* Los envoltorios externos ocupan el ancho disponible; las columnas
+   conservan sus anchos propios (60px + resto), no 100% cada una. */
 div[data-testid="stVerticalBlock"]:has(> div > div[data-testid="stHorizontalBlock"]:has(.item-row)),
-div[data-testid="stElementContainer"]:has(> div > div[data-testid="stHorizontalBlock"]:has(.item-row)),
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div[data-testid="stColumn"] {
+div[data-testid="stElementContainer"]:has(> div > div[data-testid="stHorizontalBlock"]:has(.item-row)) {
     box-sizing: border-box !important;
     width: 100% !important;
     min-width: 100% !important;
@@ -306,44 +306,53 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child {
     flex-direction: column !important;
     justify-content: center !important;
 }
+/* En la columna derecha hay dos elementos apilados: nombre y selector.
+   No fijar sus envoltorios a 60px, porque eso expulsa el selector. */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child > div,
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testid="stVerticalBlockBorderWrapper"] {
     display: flex !important;
     flex-direction: column !important;
-    align-items: flex-start !important;
+    align-items: stretch !important;
     justify-content: center !important;
     width: 100% !important;
-    min-width: 100% !important;
+    min-width: 0 !important;
     max-width: 100% !important;
-    height: 60px !important;
-    min-height: 60px !important;
-    max-height: 60px !important;
-    gap: 5px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    gap: 2px !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testid="stElementContainer"] {
+    box-sizing: border-box !important;
     width: 100% !important;
-    min-width: 100% !important;
+    min-width: 0 !important;
     max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child > *,
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child > * > *,
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testid="stVerticalBlock"] > * {
     box-sizing: border-box !important;
     width: 100% !important;
-    min-width: 100% !important;
+    min-width: 0 !important;
     max-width: 100% !important;
+    overflow: visible !important;
 }
 
 /* LÍNEA 1: Nombre del producto en una sola línea a ancho completo */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"],
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button {
     width: 100% !important;
-    min-width: 100% !important;
+    min-width: 0 !important;
     max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -414,6 +423,8 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-te
    LÍNEA 2: CONTROL DE CANTIDAD [- | valor | +] (143px x 26px)
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
+    position: relative !important;
+    z-index: 1 !important;
     box-sizing: border-box !important;
     flex: 0 0 143px !important;
     display: flex !important;
