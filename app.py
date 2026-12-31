@@ -9,17 +9,57 @@ st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
 html, body, [class*="css"] { font-family: 'Quicksand', sans-serif; }
 
-/* Ocultar menú lateral sándwich y elementos de Streamlit */
+/* Ocultar menú lateral y elementos de Streamlit */
 [data-testid="stSidebar"], [data-testid="collapsedControl"] { display: none !important; }
 #MainMenu { visibility: hidden !important; }
 .stAppDeployButton { display: none !important; }
 footer { visibility: hidden !important; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
 
+/* FORZAR FILAS HORIZONTALES EN MÓVIL (evitar apilado de st.columns en pantallas < 640px) */
+div[data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 0.35rem !important;
+    width: 100% !important;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+/* Proporciones por clase marcadora para evitar apilamiento en móvil */
+div[data-testid="stHorizontalBlock"]:has(.nav-row) > div:nth-child(1) { flex: 2.2 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.nav-row) > div:nth-child(2) { flex: 2 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.nav-row) > div:nth-child(3) { flex: 0 0 42px !important; }
+
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) { flex: 1.15 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) { flex: 1.25 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(3) { flex: 1.4 1 0% !important; }
+
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) { flex: 1 1 auto !important; overflow: hidden !important; }
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) { flex: 0 0 92px !important; }
+
+/* Sub-fila del control de cantidad [-][1][+] */
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
+    gap: 0 !important;
+    width: 92px !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(1) { flex: 0 0 30px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(2) { flex: 0 0 32px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(3) { flex: 0 0 30px !important; }
+
+/* Vista iconos en 2 columnas reales en móvil */
+div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
+    flex: 1 1 50% !important;
+}
+
 .titulo-app {
     font-family: 'Quicksand', sans-serif;
     font-weight: 700;
-    font-size: 1.9rem;
+    font-size: 1.85rem;
     color: #1B4332;
     margin-bottom: 6px;
     line-height: 1.15;
@@ -40,13 +80,15 @@ footer { visibility: hidden !important; }
 /* Botones generales tipo píldora compacta */
 .stButton > button, div[data-testid="stPopover"] > button {
     border-radius: 999px !important;
-    padding: 0.2rem 0.65rem !important;
+    padding: 0.15rem 0.5rem !important;
     min-height: 2rem !important;
     height: 2rem !important;
-    font-size: 0.82rem !important;
+    font-size: 0.8rem !important;
     font-weight: 600 !important;
     line-height: 1 !important;
     white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
 
 /* Botón Añadir con círculo verde + */
@@ -54,38 +96,35 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button {
     background: transparent !important;
     border: 1px solid #D8F3DC !important;
     box-shadow: none !important;
-    padding-left: 0.35rem !important;
-    padding-right: 0.7rem !important;
+    padding-left: 0.3rem !important;
+    padding-right: 0.55rem !important;
     color: #1B4332 !important;
-    font-size: 0.85rem !important;
+    font-size: 0.82rem !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: 5px !important;
 }
 div[data-testid="stColumn"]:has(.btn-add-marker) button::before {
     content: "+";
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    min-width: 19px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
     background-color: #2D6A4F;
     color: white;
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
 }
 
-/* Control de cantidad compacto [-][ 1 ][+] en una sola línea */
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
-    gap: 0.25rem !important;
-    align-items: center !important;
-}
+/* Estética del bloque [-][ 1 ][+] */
 div[data-testid="stColumn"]:has(.qty-minus-marker) button {
     border-radius: 8px 0 0 8px !important;
     padding: 0 !important;
-    min-width: 1.7rem !important;
-    width: 100% !important;
+    width: 30px !important;
+    min-width: 30px !important;
     height: 1.85rem !important;
     min-height: 1.85rem !important;
     border-right: none !important;
@@ -93,8 +132,8 @@ div[data-testid="stColumn"]:has(.qty-minus-marker) button {
 div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     border-radius: 0 8px 8px 0 !important;
     padding: 0 !important;
-    min-width: 1.7rem !important;
-    width: 100% !important;
+    width: 30px !important;
+    min-width: 30px !important;
     height: 1.85rem !important;
     min-height: 1.85rem !important;
     border-left: none !important;
@@ -103,14 +142,14 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 32px;
     height: 1.85rem;
     background-color: #F8F9FA;
     border-top: 1px solid #CED4DA;
     border-bottom: 1px solid #CED4DA;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: #1B4332;
-    padding: 0 4px;
 }
 
 /* Nombre del producto clicable en modo lista */
@@ -122,7 +161,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     padding-left: 0 !important;
     color: #212529 !important;
     font-weight: 600 !important;
-    font-size: 0.92rem !important;
+    font-size: 0.9rem !important;
     text-align: left !important;
 }
 
@@ -131,24 +170,18 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     background: #F8F9FA;
     border: 1px solid #E9ECEF;
     border-radius: 14px;
-    padding: 8px 6px 6px 6px;
+    padding: 8px 4px;
     text-align: center;
     margin-bottom: 4px;
 }
-.icon-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-}
 .icon-card-emoji {
-    font-size: 1.85rem;
+    font-size: 1.8rem;
     line-height: 1.1;
 }
 .icon-card-title {
     font-weight: 700;
-    font-size: 0.82rem;
-    margin-top: 4px;
+    font-size: 0.78rem;
+    margin-top: 3px;
     color: #212529;
     white-space: nowrap;
     overflow: hidden;
@@ -159,7 +192,8 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     font-size: 0.78rem;
     font-weight: 600;
     color: #52796F;
-    margin-bottom: 6px;
+    margin-top: 4px;
+    margin-bottom: 4px;
 }
 </style>""", unsafe_allow_html=True)
 
@@ -329,7 +363,7 @@ def modal_edit(idx, row):
         st.rerun()
 
 def render_qty_control(cant_val, key_prefix, on_minus, on_plus):
-    c_m, c_q, c_p = st.columns([1, 1.1, 1])
+    c_m, c_q, c_p = st.columns([1, 1, 1])
     with c_m:
         st.markdown('<span class="qty-row-marker qty-minus-marker"></span>', unsafe_allow_html=True)
         if st.button("-", key=f"{key_prefix}_m", width="stretch"):
@@ -349,32 +383,36 @@ l_act = st.session_state.lista_activa
 # 1. TÍTULO
 st.markdown('<div class="titulo-app">Lista de la compra</div>', unsafe_allow_html=True)
 
-# 2. PESTAÑAS (Lista actual y Catálogo) + ICONO VISTA (Lista/Iconos) EN LA MISMA LÍNEA
-col_nav_l, col_nav_c, col_nav_v = st.columns([2.5, 2.2, 0.9])
-if col_nav_l.button(
-    l_act,
-    type="primary" if st.session_state.vista != "Catalogo" else "secondary",
-    width="stretch",
-    key="tab_btn_lista"
-):
-    st.session_state.vista = "Lista"
-    st.rerun()
+# 2. PESTAÑAS + ICONO VISTA EN LA MISMA LÍNEA
+col_nav_l, col_nav_c, col_nav_v = st.columns([2.2, 2, 0.7])
+with col_nav_l:
+    st.markdown('<span class="nav-row"></span>', unsafe_allow_html=True)
+    if st.button(
+        l_act,
+        type="primary" if st.session_state.vista != "Catalogo" else "secondary",
+        width="stretch",
+        key="tab_btn_lista"
+    ):
+        st.session_state.vista = "Lista"
+        st.rerun()
 
-if col_nav_c.button(
-    "Catálogo",
-    type="primary" if st.session_state.vista == "Catalogo" else "secondary",
-    width="stretch",
-    key="tab_btn_cat"
-):
-    st.session_state.vista = "Catalogo"
-    st.rerun()
+with col_nav_c:
+    if st.button(
+        "Catálogo",
+        type="primary" if st.session_state.vista == "Catalogo" else "secondary",
+        width="stretch",
+        key="tab_btn_cat"
+    ):
+        st.session_state.vista = "Catalogo"
+        st.rerun()
 
 es_iconos = st.session_state.get("modo_iconos", False)
 icono_toggle = "☰" if es_iconos else "⊞"
-ayuda_toggle = "Cambiar a vista de lista" if es_iconos else "Cambiar a vista de iconos"
-if col_nav_v.button(icono_toggle, help=ayuda_toggle, width="stretch", key="btn_toggle_view"):
-    st.session_state.modo_iconos = not es_iconos
-    st.rerun()
+ayuda_toggle = "Vista lista" if es_iconos else "Vista iconos"
+with col_nav_v:
+    if st.button(icono_toggle, help=ayuda_toggle, width="stretch", key="btn_toggle_view"):
+        st.session_state.modo_iconos = not es_iconos
+        st.rerun()
 
 ldf = todas[todas["nombre_lista"] == l_act].copy()
 pend = ldf[~ldf["en_carrito"]] if not ldf.empty else pd.DataFrame()
@@ -384,10 +422,10 @@ comp = ldf[ldf["en_carrito"]] if not ldf.empty else pd.DataFrame()
 # VISTA 1: LISTA ACTUAL
 # ==========================================
 if st.session_state.vista != "Catalogo":
-    # 3. BOTONES EN UNA LÍNEA: Añadir | Comprando | Editar listas (desplegable)
-    b_add, b_comp, b_edit_lists = st.columns([1.25, 1.35, 1.5])
+    # 3. BOTONES EN UNA LÍNEA: Añadir | Comprando | Editar listas
+    b_add, b_comp, b_edit_lists = st.columns([1.15, 1.25, 1.4])
     with b_add:
-        st.markdown('<span class="btn-add-marker"></span>', unsafe_allow_html=True)
+        st.markdown('<span class="act-row btn-add-marker"></span>', unsafe_allow_html=True)
         if st.button("Añadir", key="b_add_top", width="stretch"):
             modal_add(l_act)
 
@@ -473,26 +511,30 @@ if st.session_state.vista != "Catalogo":
             st.markdown(f'<div class="cat-header">{cat}</div>', unsafe_allow_html=True)
             ic = pend[pend["categoria"] == cat].sort_values(by="producto")
             if es_iconos:
-                cols = st.columns(2)
-                for i, (idx, r) in enumerate(ic.iterrows()):
-                    with cols[i % 2]:
-                        c_ico_part, c_qty_part = st.columns([1.1, 1.5])
-                        with c_ico_part:
-                            st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
-                        with c_qty_part:
-                            st.write("")
-                            if st.session_state.comprando:
-                                if st.button(f"Coger ({r['cantidad']})", key=f"c_{idx}", width="stretch"):
-                                    todas.at[idx, "en_carrito"] = True
-                                    save_listas(todas, urgente=False)
-                                    st.rerun()
-                            else:
-                                render_qty_control(
-                                    r["cantidad"],
-                                    f"ic_{idx}",
-                                    lambda i=idx: mod_cant(i, -1),
-                                    lambda i=idx: mod_cant(i, 1)
-                                )
+                rows_list = list(ic.iterrows())
+                for start in range(0, len(rows_list), 2):
+                    cols = st.columns(2)
+                    for offset in range(2):
+                        if start + offset < len(rows_list):
+                            idx, r = rows_list[start + offset]
+                            with cols[offset]:
+                                st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
+                                c_ico_part, c_qty_part = st.columns([1, 1.3])
+                                with c_ico_part:
+                                    st.markdown(f'<span class="item-row"></span><div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
+                                with c_qty_part:
+                                    if st.session_state.comprando:
+                                        if st.button(f"Coger ({r['cantidad']})", key=f"c_{idx}", width="stretch"):
+                                            todas.at[idx, "en_carrito"] = True
+                                            save_listas(todas, urgente=False)
+                                            st.rerun()
+                                    else:
+                                        render_qty_control(
+                                            r["cantidad"],
+                                            f"ic_{idx}",
+                                            lambda i=idx: mod_cant(i, -1),
+                                            lambda i=idx: mod_cant(i, 1)
+                                        )
             else:
                 for idx, r in ic.iterrows():
                     if st.session_state.comprando:
@@ -501,9 +543,9 @@ if st.session_state.vista != "Catalogo":
                             save_listas(todas, urgente=False)
                             st.rerun()
                     else:
-                        ct, c_ctrl = st.columns([2.6, 1.4])
+                        ct, c_ctrl = st.columns([3, 1])
                         with ct:
-                            st.markdown('<span class="prod-name-marker"></span>', unsafe_allow_html=True)
+                            st.markdown('<span class="item-row prod-name-marker"></span>', unsafe_allow_html=True)
                             if st.button(f"{get_ico(r['producto'])} {r['producto']}", key=f"et_{idx}", width="stretch"):
                                 modal_edit(idx, r)
                         with c_ctrl:
@@ -535,34 +577,39 @@ else:
         st.markdown(f'<div class="cat-header">{cat}</div>', unsafe_allow_html=True)
         ic = cat_df[cat_df["categoria"] == cat].sort_values(by=["veces_comprado", "producto"], ascending=[False, True])
         if es_iconos:
-            cols = st.columns(2)
-            for i, (idx, r) in enumerate(ic.iterrows()):
-                en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
-                ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                with cols[i % 2]:
-                    c_ico_part, c_qty_part = st.columns([1.1, 1.5])
-                    with c_ico_part:
-                        st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
-                    with c_qty_part:
-                        st.write("")
-                        if ca_num > 0:
-                            idx_l = en_l.index[0]
-                            render_qty_control(
-                                ca_num,
-                                f"cic_{idx}",
-                                lambda i=idx_l: mod_cant(i, -1),
-                                lambda i=idx_l: mod_cant(i, 1)
-                            )
-                        else:
-                            if st.button("+ Añadir", key=f"cia_{idx}", width="stretch"):
-                                add_item(r["producto"], cat, 1, l_act, urgente=False)
-                                st.rerun()
+            rows_list = list(ic.iterrows())
+            for start in range(0, len(rows_list), 2):
+                cols = st.columns(2)
+                for offset in range(2):
+                    if start + offset < len(rows_list):
+                        idx, r = rows_list[start + offset]
+                        en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
+                        ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
+                        with cols[offset]:
+                            st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
+                            c_ico_part, c_qty_part = st.columns([1, 1.3])
+                            with c_ico_part:
+                                st.markdown(f'<span class="item-row"></span><div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
+                            with c_qty_part:
+                                if ca_num > 0:
+                                    idx_l = en_l.index[0]
+                                    render_qty_control(
+                                        ca_num,
+                                        f"cic_{idx}",
+                                        lambda i=idx_l: mod_cant(i, -1),
+                                        lambda i=idx_l: mod_cant(i, 1)
+                                    )
+                                else:
+                                    if st.button("+ Añadir", key=f"cia_{idx}", width="stretch"):
+                                        add_item(r["producto"], cat, 1, l_act, urgente=False)
+                                        st.rerun()
         else:
             for idx, r in ic.iterrows():
                 en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
                 ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                ci, c_ctrl = st.columns([2.6, 1.4])
-                ci.markdown(f"<div style='padding-top:4px;font-weight:600;font-size:0.92rem;'>{get_ico(r['producto'])} {r['producto']}</div>", unsafe_allow_html=True)
+                ci, c_ctrl = st.columns([3, 1])
+                with ci:
+                    st.markdown(f'<span class="item-row"></span><div style="padding-top:4px;font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{get_ico(r["producto"])} {r["producto"]}</div>', unsafe_allow_html=True)
                 with c_ctrl:
                     if ca_num > 0:
                         idx_l = en_l.index[0]
