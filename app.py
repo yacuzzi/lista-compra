@@ -30,56 +30,80 @@ div[data-testid="stHorizontalBlock"] {
 div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
     width: auto !important;
     min-width: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
 }
 
-/* Barra superior limpia: [Lista activa] [Catálogo] [Gestionar listas ▾] [⊞] */
+/* =====================================================================
+   BARRA SUPERIOR ALINEADA Y LIMPIA (evitando desplazar por st.markdown)
+   ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
-    border-bottom: 1px solid #E9ECEF;
-    padding-bottom: 0.35rem;
-    margin-bottom: 0.55rem;
-    gap: 0.2rem !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    padding-bottom: 0 !important;
+    margin-bottom: 0.65rem !important;
+    gap: 0.15rem !important;
+    align-items: flex-end !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(1) { flex: 1.4 1 0% !important; }
+
+/* Eliminar altura fantasma de los marcadores markdown dentro de la barra superior */
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stMarkdownContainer"] {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div.element-container:has(.top-bar-marker),
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div.element-container:has(.tab-active-marker) {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Proporciones columnas barra superior: [Lista] [Catálogo] [Gestionar listas ▾] [⊞] */
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(1) { flex: 1.35 1 0% !important; }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(2) { flex: 1.15 1 0% !important; }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(3) { flex: 1.65 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) { flex: 0 0 34px !important; }
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) { flex: 0 0 46px !important; }
 
-/* Quitar cajas alrededor de los elementos de la barra superior */
+/* Quitar cajas alrededor y fijar altura exacta para alinear textos */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button,
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
     background: transparent !important;
     border: none !important;
+    border-bottom: 3px solid transparent !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    padding: 0.15rem 0.25rem !important;
-    height: 2rem !important;
-    min-height: 2rem !important;
+    padding: 0 0.2rem !important;
+    margin: 0 0 -1px 0 !important;
+    height: 2.25rem !important;
+    min-height: 2.25rem !important;
+    line-height: 2.25rem !important;
     font-size: 0.88rem !important;
-    color: #6C757D !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.72) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    white-space: nowrap !important;
 }
 
-/* Estilo pestaña activa sin caja (solo texto marcado y subrayado inferior) */
+/* Pestaña activa: texto blanco + línea gruesa de color pegada a la línea fina */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stColumn"]:has(.tab-active-marker) button {
-    color: #1B4332 !important;
+    color: #FFFFFF !important;
     font-weight: 700 !important;
-    border-bottom: 2.5px solid #2D6A4F !important;
+    border-bottom: 3px solid #52B788 !important;
 }
 
-/* Estilo Gestionar listas y botón vista sin caja */
+/* Gestionar listas y botón vista en blanco */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
-    color: #2D6A4F !important;
-    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.88) !important;
     font-size: 0.82rem !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) button {
-    font-size: 1.15rem !important;
-    color: #1B4332 !important;
+    font-size: 1.25rem !important;
+    color: #FFFFFF !important;
+    width: 46px !important;
+    min-width: 46px !important;
     padding: 0 !important;
 }
 
@@ -110,10 +134,10 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #6C757D;
+    color: #95D5B2;
     margin-top: 12px;
     margin-bottom: 6px;
-    border-bottom: 1px solid #E9ECEF;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     padding-bottom: 2px;
 }
 
@@ -134,11 +158,11 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
 /* Botón Añadir con círculo verde + */
 div[data-testid="stColumn"]:has(.btn-add-marker) button {
     background: transparent !important;
-    border: 1px solid #D8F3DC !important;
+    border: 1px solid rgba(149, 213, 178, 0.45) !important;
     box-shadow: none !important;
     padding-left: 0.35rem !important;
     padding-right: 0.6rem !important;
-    color: #1B4332 !important;
+    color: #FFFFFF !important;
     font-size: 0.84rem !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -185,12 +209,12 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     justify-content: center;
     width: 32px;
     height: 1.85rem;
-    background-color: #F8F9FA;
-    border-top: 1px solid #CED4DA;
-    border-bottom: 1px solid #CED4DA;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
     font-weight: 700;
     font-size: 0.84rem;
-    color: #1B4332;
+    color: #FFFFFF;
 }
 
 /* Nombre del producto clicable en modo lista */
@@ -200,7 +224,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     box-shadow: none !important;
     justify-content: flex-start !important;
     padding-left: 0 !important;
-    color: #212529 !important;
+    color: inherit !important;
     font-weight: 600 !important;
     font-size: 0.9rem !important;
     text-align: left !important;
@@ -208,8 +232,8 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
 
 /* Tarjeta modo iconos */
 .icon-card {
-    background: #F8F9FA;
-    border: 1px solid #E9ECEF;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 14px;
     padding: 8px 4px;
     text-align: center;
@@ -223,7 +247,6 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     font-weight: 700;
     font-size: 0.78rem;
     margin-top: 3px;
-    color: #212529;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -232,7 +255,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
 .carrito-badge {
     font-size: 0.78rem;
     font-weight: 600;
-    color: #52796F;
+    color: #95D5B2;
     margin-top: 4px;
     margin-bottom: 4px;
 }
@@ -422,7 +445,7 @@ todas, cat_df = st.session_state.todas, st.session_state.cat
 l_act = st.session_state.lista_activa
 
 # BARRA SUPERIOR ÚNICA: [Lista activa] | [Catálogo] | [Gestionar listas ▾] | [⊞]
-col_t_lista, col_t_cat, col_t_gest, col_t_view = st.columns([1.4, 1.15, 1.65, 0.5])
+col_t_lista, col_t_cat, col_t_gest, col_t_view = st.columns([1.35, 1.15, 1.65, 0.55])
 
 with col_t_lista:
     marca_l = "top-bar-marker tab-active-marker" if st.session_state.vista != "Catalogo" else "top-bar-marker"
