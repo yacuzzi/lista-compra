@@ -18,6 +18,11 @@ footer { visibility: hidden !important; }
 header[data-testid="stHeader"] { display: none !important; }
 .block-container { padding-top: 0.75rem !important; padding-bottom: 1.5rem !important; }
 
+/* Reducir el espacio vertical por defecto entre bloques de Streamlit */
+[data-testid="stVerticalBlock"] {
+    gap: 0.35rem !important;
+}
+
 /* FORZAR FILAS HORIZONTALES EN MÓVIL (evitar apilado de st.columns en pantallas < 640px) */
 div[data-testid="stHorizontalBlock"] {
     display: flex !important;
@@ -38,23 +43,23 @@ div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
     border-bottom: 1px solid rgba(130, 140, 150, 0.35);
     padding-bottom: 0 !important;
-    margin-bottom: 0.35rem !important;
+    margin-bottom: 0 !important;
     gap: 0.15rem !important;
     align-items: flex-end !important;
 }
 
-/* Ocultar SOLO los bloques de los marcadores vacíos (sin afectar al texto interno de botones) */
-div:has(> div > div > .top-bar-marker),
-div:has(> div > div > .tab-active-marker),
-div:has(> div > .top-bar-marker),
-div:has(> div > .tab-active-marker),
-div:has(> div > div > .act-row),
-div:has(> div > .act-row) {
-    height: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
+/* Ocultar completamente los stElementContainer que contienen SOLO marcadores */
+div[data-testid="stElementContainer"]:has(.top-bar-marker),
+div[data-testid="stElementContainer"]:has(.tab-active-marker),
+div[data-testid="stElementContainer"]:has(.act-row),
+div[data-testid="stElementContainer"]:has(.btn-add-marker),
+div[data-testid="stElementContainer"]:has(.qty-row-marker),
+div[data-testid="stElementContainer"]:has(.qty-minus-marker),
+div[data-testid="stElementContainer"]:has(.qty-plus-marker),
+div[data-testid="stElementContainer"]:has(.prod-name-marker),
+div[data-testid="stElementContainer"]:has(.grid-row),
+div[data-testid="stElementContainer"]:has(.item-row:empty) {
+    display: none !important;
 }
 
 /* Proporciones columnas barra superior: [Lista] [Catálogo] [Gestionar listas ▾] [⊞] */
@@ -120,17 +125,27 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) but
 }
 
 /* =====================================================================
-   FILA DE ACCIONES: [⊕ Añadir productos] | [Comprando]
+   FILA DE ACCIONES PEGADA JUSTO DEBAJO DE LA LÍNEA DIVISORIA
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.act-row) {
-    margin-top: 0 !important;
+    margin-top: -0.15rem !important;
     padding-top: 0 !important;
-    margin-bottom: 0.25rem !important;
+    margin-bottom: 0.15rem !important;
     align-items: center !important;
     justify-content: space-between !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) { flex: 1.35 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) { flex: 0.9 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div[data-testid="stColumn"] {
+    display: flex !important;
+    align-items: center !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) {
+    flex: 1.35 1 0% !important;
+    justify-content: flex-start !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) {
+    flex: 0.9 1 0% !important;
+    justify-content: flex-end !important;
+}
 
 div[data-testid="stHorizontalBlock"]:has(.act-row) button {
     margin: 0 !important;
@@ -138,28 +153,32 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) button {
     min-height: 2rem !important;
 }
 
-/* Botón Añadir productos: sin línea alrededor y texto justo a continuación del círculo verde + */
+/* Botón Añadir productos: sin recuadro y texto pegado justo al círculo verde + */
+div[data-testid="stColumn"]:has(.btn-add-marker) div[data-testid="stButton"],
+div[data-testid="stColumn"]:has(.btn-add-marker) button {
+    width: auto !important;
+    max-width: 100% !important;
+}
 div[data-testid="stColumn"]:has(.btn-add-marker) button {
     background: transparent !important;
     border: none !important;
+    outline: none !important;
     box-shadow: none !important;
-    padding-left: 0 !important;
-    padding-right: 0.4rem !important;
+    padding: 0 !important;
     color: var(--text-color, inherit) !important;
     font-size: 0.86rem !important;
     font-weight: 600 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 6px !important;
+    gap: 5px !important;
 }
 div[data-testid="stColumn"]:has(.btn-add-marker) button::before {
     content: "+";
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    min-width: 20px;
+    flex: 0 0 20px;
     width: 20px;
     height: 20px;
     border-radius: 50%;
@@ -168,15 +187,19 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button::before {
     font-weight: 700;
     font-size: 0.95rem;
     line-height: 1;
+    margin: 0 !important;
 }
+div[data-testid="stColumn"]:has(.btn-add-marker) button > div,
 div[data-testid="stColumn"]:has(.btn-add-marker) button div[data-testid="stMarkdownContainer"],
 div[data-testid="stColumn"]:has(.btn-add-marker) button p {
+    display: inline-block !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
     height: auto !important;
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    width: auto !important;
-    flex: 0 0 auto !important;
+    text-align: left !important;
     color: var(--text-color, inherit) !important;
 }
 
@@ -204,8 +227,8 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #52796F;
-    margin-top: 10px;
-    margin-bottom: 6px;
+    margin-top: 8px;
+    margin-bottom: 4px;
     border-bottom: 1px solid rgba(130, 140, 150, 0.25);
     padding-bottom: 2px;
 }
@@ -296,8 +319,8 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     font-size: 0.78rem;
     font-weight: 600;
     color: #52796F;
-    margin-top: 2px;
-    margin-bottom: 4px;
+    margin-top: 0 !important;
+    margin-bottom: 4px !important;
 }
 </style>""", unsafe_allow_html=True)
 
@@ -582,7 +605,7 @@ if st.session_state.vista != "Catalogo":
     b_add, b_comp = st.columns([1.35, 0.9])
     with b_add:
         st.markdown('<span class="act-row btn-add-marker"></span>', unsafe_allow_html=True)
-        if st.button("Añadir productos", key="b_add_top", width="stretch"):
+        if st.button("Añadir productos", key="b_add_top"):
             modal_add(l_act)
 
     with b_comp:
