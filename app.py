@@ -33,10 +33,10 @@ div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
 }
 
 /* =====================================================================
-   BARRA SUPERIOR ALINEADA Y LIMPIA (evitando desplazar por st.markdown)
+   BARRA SUPERIOR ALINEADA Y LIMPIA
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom: 1px solid rgba(130, 140, 150, 0.35);
     padding-bottom: 0 !important;
     margin-bottom: 0.65rem !important;
     gap: 0.15rem !important;
@@ -44,19 +44,16 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
 }
 
 /* Eliminar altura fantasma de los marcadores markdown dentro de la barra superior */
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stMarkdownContainer"] {
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div.element-container:has(.top-bar-marker),
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div.element-container:has(.tab-active-marker),
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stElementContainer"]:has(.top-bar-marker),
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stElementContainer"]:has(.tab-active-marker) {
     height: 0 !important;
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
-}
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div.element-container:has(.top-bar-marker),
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div.element-container:has(.tab-active-marker) {
-    height: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
 }
 
 /* Proporciones columnas barra superior: [Lista] [Catálogo] [Gestionar listas ▾] [⊞] */
@@ -65,7 +62,7 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(2) { f
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(3) { flex: 1.65 1 0% !important; }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) { flex: 0 0 46px !important; }
 
-/* Quitar cajas alrededor y fijar altura exacta para alinear textos */
+/* Quitar cajas alrededor y fijar altura exacta sin ocultar el texto (color inherit para tema claro/oscuro) */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button,
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
     background: transparent !important;
@@ -77,31 +74,38 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPop
     margin: 0 0 -1px 0 !important;
     height: 2.25rem !important;
     min-height: 2.25rem !important;
-    line-height: 2.25rem !important;
     font-size: 0.88rem !important;
     font-weight: 600 !important;
-    color: rgba(255, 255, 255, 0.72) !important;
+    color: inherit !important;
+    opacity: 0.72;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     white-space: nowrap !important;
 }
 
-/* Pestaña activa: texto blanco + línea gruesa de color pegada a la línea fina */
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stColumn"]:has(.tab-active-marker) button {
-    color: #FFFFFF !important;
-    font-weight: 700 !important;
-    border-bottom: 3px solid #52B788 !important;
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button p,
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button p {
+    color: inherit !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
 }
 
-/* Gestionar listas y botón vista en blanco */
+/* Pestaña activa: texto nítido + línea gruesa de color pegada a la línea fina */
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stColumn"]:has(.tab-active-marker) button {
+    opacity: 1 !important;
+    font-weight: 700 !important;
+    border-bottom: 3px solid #2D6A4F !important;
+}
+
+/* Gestionar listas y botón vista */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
-    color: rgba(255, 255, 255, 0.88) !important;
+    opacity: 0.88 !important;
     font-size: 0.82rem !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) button {
+    opacity: 1 !important;
     font-size: 1.25rem !important;
-    color: #FFFFFF !important;
     width: 46px !important;
     min-width: 46px !important;
     padding: 0 !important;
@@ -134,10 +138,10 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #95D5B2;
+    color: #52796F;
     margin-top: 12px;
     margin-bottom: 6px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(130, 140, 150, 0.25);
     padding-bottom: 2px;
 }
 
@@ -158,11 +162,11 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
 /* Botón Añadir con círculo verde + */
 div[data-testid="stColumn"]:has(.btn-add-marker) button {
     background: transparent !important;
-    border: 1px solid rgba(149, 213, 178, 0.45) !important;
+    border: 1px solid rgba(45, 106, 79, 0.45) !important;
     box-shadow: none !important;
     padding-left: 0.35rem !important;
     padding-right: 0.6rem !important;
-    color: #FFFFFF !important;
+    color: inherit !important;
     font-size: 0.84rem !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -209,12 +213,12 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     justify-content: center;
     width: 32px;
     height: 1.85rem;
-    background-color: rgba(255, 255, 255, 0.08);
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(130, 140, 150, 0.12);
+    border-top: 1px solid rgba(130, 140, 150, 0.35);
+    border-bottom: 1px solid rgba(130, 140, 150, 0.35);
     font-weight: 700;
     font-size: 0.84rem;
-    color: #FFFFFF;
+    color: inherit;
 }
 
 /* Nombre del producto clicable en modo lista */
@@ -232,8 +236,8 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
 
 /* Tarjeta modo iconos */
 .icon-card {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(130, 140, 150, 0.08);
+    border: 1px solid rgba(130, 140, 150, 0.22);
     border-radius: 14px;
     padding: 8px 4px;
     text-align: center;
@@ -255,7 +259,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
 .carrito-badge {
     font-size: 0.78rem;
     font-weight: 600;
-    color: #95D5B2;
+    color: #52796F;
     margin-top: 4px;
     margin-bottom: 4px;
 }
