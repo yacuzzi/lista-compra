@@ -4,7 +4,7 @@ import streamlit as st
 from streamlit_gsheets import GSheetsConnection
 from iconos import get_ico
 
-st.set_page_config(page_title="Lista de la compra", page_icon="📝", layout="centered", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Lista de la compra", page_icon="📝", layout="wide", initial_sidebar_state="collapsed")
 
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
@@ -18,9 +18,10 @@ footer { visibility: hidden !important; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
 header[data-testid="stHeader"] { display: none !important; }
 
-/* Contenedor principal a ancho completo */
+/* Contenedor principal a ancho completo real */
 .main .block-container,
-[data-testid="stMainBlockContainer"] {
+[data-testid="stMainBlockContainer"],
+[data-testid="stAppViewContainer"] > section > div {
     width: 100% !important;
     max-width: 100% !important;
     padding-top: 0.75rem !important;
@@ -35,29 +36,19 @@ header[data-testid="stHeader"] { display: none !important; }
     width: 100% !important;
 }
 
-/* FORZAR FILAS HORIZONTALES EN MÓVIL SIN ROMPER SU ANCHO */
-div[data-testid="stHorizontalBlock"] {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 0.35rem !important;
-    width: 100% !important;
-    max-width: 100% !important;
-}
-div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-    min-width: 0 !important;
-}
-
 /* =====================================================================
    BARRA SUPERIOR ALINEADA Y LIMPIA
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end !important;
+    width: 100% !important;
     border-bottom: 1px solid rgba(130, 140, 150, 0.35);
     padding-bottom: 0 !important;
     margin-bottom: 0 !important;
     gap: 0.15rem !important;
-    align-items: flex-end !important;
 }
 
 /* Ocultar completamente los stElementContainer que contienen SOLO marcadores */
@@ -75,10 +66,10 @@ div[data-testid="stElementContainer"]:has(.item-row:empty) {
 }
 
 /* Proporciones columnas barra superior: [Lista] [Catálogo] [Gestionar listas ▾] [⊞] */
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(1) { flex: 1.35 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(2) { flex: 1.15 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(3) { flex: 1.65 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) { flex: 0 0 46px !important; }
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(1) { flex: 1.35 1 0% !important; min-width: 0 !important; }
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(2) { flex: 1.15 1 0% !important; min-width: 0 !important; }
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(3) { flex: 1.65 1 0% !important; min-width: 0 !important; }
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) { flex: 0 0 46px !important; min-width: 46px !important; }
 
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button,
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
@@ -136,6 +127,10 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) but
    FILA DE ACCIONES PEGADA JUSTO DEBAJO DE LA LÍNEA DIVISORIA
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.act-row) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
     margin-top: -0.15rem !important;
     padding-top: 0 !important;
     margin-bottom: 0.15rem !important;
@@ -145,6 +140,7 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) {
 div[data-testid="stHorizontalBlock"]:has(.act-row) > div[data-testid="stColumn"] {
     display: flex !important;
     align-items: center !important;
+    min-width: 0 !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) {
     flex: 1.35 1 0% !important;
@@ -212,25 +208,26 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
 }
 
 /* =====================================================================
-   MODO LISTA: CADA PRODUCTO EN UNA FILA DE ANCHO COMPLETO (CSS GRID)
-   [60px icono] | [1fr nombre completo] | [114px control cantidad]
+   MODO LISTA: ANCHO COMPLETO DE PANTALLA
+   Columna izq: Icono 60x60 | Columna der: Nombre arriba + Control abajo
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.item-row) {
-    display: grid !important;
-    grid-template-columns: 60px minmax(0, 1fr) 114px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
-    gap: 10px !important;
+    gap: 12px !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-height: 60px !important;
-    height: auto !important;
+    min-height: 64px !important;
     margin: 2px 0 !important;
-    padding: 4px 0 !important;
-    border-bottom: 1px solid rgba(130, 140, 150, 0.14) !important;
+    padding: 6px 0 !important;
+    border-bottom: 1px solid rgba(130, 140, 150, 0.16) !important;
 }
 
-/* Celda 1: Icono 60x60px limpio sin borde */
+/* Columna 1: Espacio fijo de 60x60px limpio sin borde */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) {
+    flex: 0 0 60px !important;
     width: 60px !important;
     min-width: 60px !important;
     max-width: 60px !important;
@@ -259,29 +256,35 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-tes
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 2.55rem !important;
+    font-size: 2.65rem !important;
     line-height: 1 !important;
 }
 
-/* Celda 2: Nombre del producto ocupa TODO el espacio central restante */
+/* Columna 2: Ocupa TODO el ancho restante de la pantalla */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
-    width: 100% !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
-    overflow: visible !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlock"],
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stElementContainer"] {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > [data-testid="stVerticalBlock"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
     width: 100% !important;
-    max-width: 100% !important;
+    gap: 6px !important;
     margin: 0 !important;
     padding: 0 !important;
-    gap: 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
+/* Nombre del producto (línea superior, ancho completo, sin bordes ni recortes) */
 div[data-testid="stColumn"]:has(.prod-name-marker) div[data-testid="stButton"],
 div[data-testid="stColumn"]:has(.prod-name-marker) button {
     width: 100% !important;
@@ -302,10 +305,10 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button:active {
     align-items: center !important;
     justify-content: flex-start !important;
     height: auto !important;
-    min-height: 28px !important;
+    min-height: 24px !important;
     color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
-    font-size: 0.98rem !important;
+    font-size: 1.02rem !important;
     line-height: 1.25 !important;
     text-align: left !important;
     white-space: normal !important;
@@ -338,9 +341,9 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     display: block !important;
     width: 100% !important;
     font-weight: 700;
-    font-size: 0.98rem;
+    font-size: 1.02rem;
     line-height: 1.25;
-    min-height: 24px;
+    min-height: 22px;
     white-space: normal !important;
     overflow-wrap: break-word !important;
     overflow: visible !important;
@@ -350,37 +353,19 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     border: none !important;
 }
 
-/* Celda 3: Control de cantidad alineado a la derecha */
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(3) {
-    width: 114px !important;
-    min-width: 114px !important;
-    max-width: 114px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-}
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(3) [data-testid="stVerticalBlock"],
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(3) [data-testid="stElementContainer"] {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    gap: 0 !important;
-}
-
 /* =====================================================================
-   CONTROL DE CANTIDAD [- | valor | +]: ENTERO Y CON PERFIL ALREDEDOR
+   CONTROL DE CANTIDAD [- | valor | +]: EN SU PROPIA LÍNEA, ENTERO Y PERFILADO
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     box-sizing: border-box !important;
-    display: grid !important;
-    grid-template-columns: 37px 37px 37px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: 0 !important;
-    width: 114px !important;
-    min-width: 114px !important;
-    max-width: 114px !important;
+    width: 120px !important;
+    min-width: 120px !important;
+    max-width: 120px !important;
     height: 32px !important;
     min-height: 32px !important;
     margin: 0 !important;
@@ -391,9 +376,10 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     background-color: rgba(130, 140, 150, 0.05) !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div[data-testid="stColumn"] {
-    width: 37px !important;
-    min-width: 37px !important;
-    max-width: 37px !important;
+    flex: 1 1 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
     height: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -428,7 +414,7 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     background-color: transparent !important;
     color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
-    font-size: 1.05rem !important;
+    font-size: 1.1rem !important;
     line-height: 1 !important;
     display: flex !important;
     align-items: center !important;
@@ -471,14 +457,22 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button p {
     background-color: rgba(130, 140, 150, 0.14);
     border: none !important;
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     line-height: 1;
     color: var(--text-color, inherit);
 }
 
 /* Vista cuadrícula en 2 columnas reales en móvil */
+div[data-testid="stHorizontalBlock"]:has(.grid-row) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    gap: 0.5rem !important;
+}
 div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     flex: 1 1 50% !important;
+    min-width: 0 !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.grid-row) div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     margin: 0 auto !important;
@@ -494,12 +488,13 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) div[data-testid="stHorizonta
     margin-bottom: 4px;
     border-bottom: 1px solid rgba(130, 140, 150, 0.25);
     padding-bottom: 2px;
+    width: 100% !important;
 }
 
 /* Botones generales tipo píldora compacta */
 .stButton > button {
     border-radius: 999px !important;
-    padding: 0.15rem 0.6rem !important;
+    padding: 0.15rem 0.65rem !important;
     min-height: 2rem !important;
     height: 2rem !important;
     font-size: 0.82rem !important;
@@ -848,14 +843,13 @@ if st.session_state.vista != "Catalogo":
                             save_listas(todas, urgente=False)
                             st.rerun()
                     else:
-                        c_ico, c_name, c_qty = st.columns([0.16, 0.54, 0.30])
+                        c_ico, c_body = st.columns([0.18, 0.82])
                         with c_ico:
                             st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
-                        with c_name:
+                        with c_body:
                             st.markdown('<span class="prod-name-marker"></span>', unsafe_allow_html=True)
                             if st.button(r["producto"], key=f"et_{idx}"):
                                 modal_edit(idx, r)
-                        with c_qty:
                             render_qty_control(
                                 r["cantidad"],
                                 f"ls_{idx}",
@@ -911,12 +905,11 @@ else:
             for idx, r in ic.iterrows():
                 en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
                 ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                c_ico, c_name, c_qty = st.columns([0.16, 0.54, 0.30])
+                c_ico, c_body = st.columns([0.18, 0.82])
                 with c_ico:
                     st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
-                with c_name:
+                with c_body:
                     st.markdown(f'<div class="prod-name-static">{r["producto"]}</div>', unsafe_allow_html=True)
-                with c_qty:
                     if ca_num > 0:
                         idx_l = en_l.index[0]
                         render_qty_control(
