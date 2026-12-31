@@ -203,20 +203,170 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
     color: var(--text-color, inherit) !important;
 }
 
-/* Filas de productos */
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) { flex: 1 1 auto !important; overflow: hidden !important; }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) { flex: 0 0 92px !important; }
+/* =====================================================================
+   FILA DE PRODUCTO CON ICONO 60x60 Y DOS LÍNEAS A LA DERECHA
+   ===================================================================== */
+div[data-testid="stHorizontalBlock"]:has(.item-row) {
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 4px 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) {
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    max-width: 60px !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlock"] {
+    gap: 4px !important;
+    align-items: flex-start !important;
+}
 
-/* Sub-fila del control de cantidad [-][1][+] */
+/* Caja del icono 60x60 px */
+.item-icon-60 {
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    min-height: 60px;
+    border-radius: 14px;
+    background: rgba(130, 140, 150, 0.10);
+    border: 1px solid rgba(130, 140, 150, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.15rem;
+    line-height: 1;
+}
+
+/* Línea 1: Nombre del producto alineado a la izquierda y pegado al icono */
+div[data-testid="stColumn"]:has(.prod-name-marker) div[data-testid="stButton"],
+div[data-testid="stColumn"]:has(.prod-name-marker) button {
+    width: auto !important;
+    max-width: 100% !important;
+}
+div[data-testid="stColumn"]:has(.prod-name-marker) button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    justify-content: flex-start !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 1.5rem !important;
+    min-height: 1.5rem !important;
+    color: inherit !important;
+    font-weight: 700 !important;
+    font-size: 0.96rem !important;
+    text-align: left !important;
+}
+div[data-testid="stColumn"]:has(.prod-name-marker) button > div,
+div[data-testid="stColumn"]:has(.prod-name-marker) button p {
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+}
+
+.prod-name-static {
+    font-weight: 700;
+    font-size: 0.96rem;
+    line-height: 1.4rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+
+/* Línea 2: Control unificado [-][ 1 ][+] perfectamente alineado y junto */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
     gap: 0 !important;
     width: 92px !important;
+    max-width: 92px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(1) { flex: 0 0 30px !important; }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(2) { flex: 0 0 32px !important; }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(3) { flex: 0 0 30px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div[data-testid="stColumn"] {
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: stretch !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(1) { flex: 0 0 30px !important; width: 30px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(2) { flex: 0 0 32px !important; width: 32px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(3) { flex: 0 0 30px !important; width: 30px !important; }
 
-/* Vista iconos en 2 columnas reales en móvil */
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stButton"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    width: 100% !important;
+    height: 28px !important;
+}
+
+div[data-testid="stColumn"]:has(.qty-minus-marker) button {
+    border-radius: 8px 0 0 8px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    border: 1px solid rgba(130, 140, 150, 0.35) !important;
+    border-right: none !important;
+    background-color: rgba(130, 140, 150, 0.08) !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+div[data-testid="stColumn"]:has(.qty-plus-marker) button {
+    border-radius: 0 8px 8px 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    border: 1px solid rgba(130, 140, 150, 0.35) !important;
+    border-left: none !important;
+    background-color: rgba(130, 140, 150, 0.08) !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+.qty-box {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: rgba(130, 140, 150, 0.14);
+    border-top: 1px solid rgba(130, 140, 150, 0.35);
+    border-bottom: 1px solid rgba(130, 140, 150, 0.35);
+    font-weight: 700;
+    font-size: 0.85rem;
+    line-height: 1;
+    color: inherit;
+}
+
+/* Vista cuadrícula en 2 columnas reales en móvil */
 div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     flex: 1 1 50% !important;
 }
@@ -247,53 +397,7 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     text-overflow: ellipsis !important;
 }
 
-/* Estética del bloque [-][ 1 ][+] */
-div[data-testid="stColumn"]:has(.qty-minus-marker) button {
-    border-radius: 8px 0 0 8px !important;
-    padding: 0 !important;
-    width: 30px !important;
-    min-width: 30px !important;
-    height: 1.85rem !important;
-    min-height: 1.85rem !important;
-    border-right: none !important;
-}
-div[data-testid="stColumn"]:has(.qty-plus-marker) button {
-    border-radius: 0 8px 8px 0 !important;
-    padding: 0 !important;
-    width: 30px !important;
-    min-width: 30px !important;
-    height: 1.85rem !important;
-    min-height: 1.85rem !important;
-    border-left: none !important;
-}
-.qty-box {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 1.85rem;
-    background-color: rgba(130, 140, 150, 0.12);
-    border-top: 1px solid rgba(130, 140, 150, 0.35);
-    border-bottom: 1px solid rgba(130, 140, 150, 0.35);
-    font-weight: 700;
-    font-size: 0.84rem;
-    color: inherit;
-}
-
-/* Nombre del producto clicable en modo lista */
-div[data-testid="stColumn"]:has(.prod-name-marker) button {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    justify-content: flex-start !important;
-    padding-left: 0 !important;
-    color: inherit !important;
-    font-weight: 600 !important;
-    font-size: 0.9rem !important;
-    text-align: left !important;
-}
-
-/* Tarjeta modo iconos */
+/* Tarjeta modo cuadrícula */
 .icon-card {
     background: rgba(130, 140, 150, 0.08);
     border: 1px solid rgba(130, 140, 150, 0.22);
@@ -301,15 +405,24 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     padding: 8px 4px;
     text-align: center;
     margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 .icon-card-emoji {
-    font-size: 1.8rem;
-    line-height: 1.1;
+    width: 60px;
+    height: 60px;
+    font-size: 2.15rem;
+    line-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 .icon-card-title {
     font-weight: 700;
-    font-size: 0.78rem;
-    margin-top: 3px;
+    font-size: 0.82rem;
+    margin-top: 2px;
+    max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -636,22 +749,19 @@ if st.session_state.vista != "Catalogo":
                             idx, r = rows_list[start + offset]
                             with cols[offset]:
                                 st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
-                                c_ico_part, c_qty_part = st.columns([1, 1.3])
-                                with c_ico_part:
-                                    st.markdown(f'<span class="item-row"></span><div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
-                                with c_qty_part:
-                                    if st.session_state.comprando:
-                                        if st.button(f"Coger ({r['cantidad']})", key=f"c_{idx}", width="stretch"):
-                                            todas.at[idx, "en_carrito"] = True
-                                            save_listas(todas, urgente=False)
-                                            st.rerun()
-                                    else:
-                                        render_qty_control(
-                                            r["cantidad"],
-                                            f"ic_{idx}",
-                                            lambda i=idx: mod_cant(i, -1),
-                                            lambda i=idx: mod_cant(i, 1)
-                                        )
+                                st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
+                                if st.session_state.comprando:
+                                    if st.button(f"Coger ({r['cantidad']})", key=f"c_{idx}", width="stretch"):
+                                        todas.at[idx, "en_carrito"] = True
+                                        save_listas(todas, urgente=False)
+                                        st.rerun()
+                                else:
+                                    render_qty_control(
+                                        r["cantidad"],
+                                        f"ic_{idx}",
+                                        lambda i=idx: mod_cant(i, -1),
+                                        lambda i=idx: mod_cant(i, 1)
+                                    )
             else:
                 for idx, r in ic.iterrows():
                     if st.session_state.comprando:
@@ -660,12 +770,14 @@ if st.session_state.vista != "Catalogo":
                             save_listas(todas, urgente=False)
                             st.rerun()
                     else:
-                        ct, c_ctrl = st.columns([3, 1])
-                        with ct:
-                            st.markdown('<span class="item-row prod-name-marker"></span>', unsafe_allow_html=True)
-                            if st.button(f"{get_ico(r['producto'])} {r['producto']}", key=f"et_{idx}", width="stretch"):
+                        c_ico, c_info = st.columns([0.2, 0.8])
+                        with c_ico:
+                            st.markdown('<span class="item-row"></span>', unsafe_allow_html=True)
+                            st.markdown(f'<div class="item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
+                        with c_info:
+                            st.markdown('<span class="prod-name-marker"></span>', unsafe_allow_html=True)
+                            if st.button(r["producto"], key=f"et_{idx}"):
                                 modal_edit(idx, r)
-                        with c_ctrl:
                             render_qty_control(
                                 r["cantidad"],
                                 f"ls_{idx}",
@@ -704,30 +816,29 @@ else:
                         ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
                         with cols[offset]:
                             st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
-                            c_ico_part, c_qty_part = st.columns([1, 1.3])
-                            with c_ico_part:
-                                st.markdown(f'<span class="item-row"></span><div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
-                            with c_qty_part:
-                                if ca_num > 0:
-                                    idx_l = en_l.index[0]
-                                    render_qty_control(
-                                        ca_num,
-                                        f"cic_{idx}",
-                                        lambda i=idx_l: mod_cant(i, -1),
-                                        lambda i=idx_l: mod_cant(i, 1)
-                                    )
-                                else:
-                                    if st.button("+ Añadir", key=f"cia_{idx}", width="stretch"):
-                                        add_item(r["producto"], cat, 1, l_act, urgente=False)
-                                        st.rerun()
+                            st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
+                            if ca_num > 0:
+                                idx_l = en_l.index[0]
+                                render_qty_control(
+                                    ca_num,
+                                    f"cic_{idx}",
+                                    lambda i=idx_l: mod_cant(i, -1),
+                                    lambda i=idx_l: mod_cant(i, 1)
+                                )
+                            else:
+                                if st.button("+ Añadir", key=f"cia_{idx}", width="stretch"):
+                                    add_item(r["producto"], cat, 1, l_act, urgente=False)
+                                    st.rerun()
         else:
             for idx, r in ic.iterrows():
                 en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
                 ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                ci, c_ctrl = st.columns([3, 1])
-                with ci:
-                    st.markdown(f'<span class="item-row"></span><div style="padding-top:4px;font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{get_ico(r["producto"])} {r["producto"]}</div>', unsafe_allow_html=True)
-                with c_ctrl:
+                c_ico, c_info = st.columns([0.2, 0.8])
+                with c_ico:
+                    st.markdown('<span class="item-row"></span>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
+                with c_info:
+                    st.markdown(f'<div class="prod-name-static">{r["producto"]}</div>', unsafe_allow_html=True)
                     if ca_num > 0:
                         idx_l = en_l.index[0]
                         render_qty_control(
@@ -737,7 +848,7 @@ else:
                             lambda i=idx_l: mod_cant(i, 1)
                         )
                     else:
-                        if st.button("+ Añadir", key=f"ca_{idx}", width="stretch"):
+                        if st.button("+ Añadir", key=f"ca_{idx}"):
                             add_item(r["producto"], cat, 1, l_act, urgente=False)
                             st.rerun()
 
