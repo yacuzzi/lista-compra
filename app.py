@@ -17,16 +17,22 @@ html, body, [class*="css"] { font-family: 'Quicksand', sans-serif; }
 footer { visibility: hidden !important; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
 header[data-testid="stHeader"] { display: none !important; }
-.block-container {
+
+/* Contenedor principal a ancho completo en móvil */
+.main .block-container,
+[data-testid="stMainBlockContainer"] {
+    width: 100% !important;
+    max-width: 100% !important;
     padding-top: 0.75rem !important;
     padding-bottom: 1.5rem !important;
-    padding-left: 0.85rem !important;
-    padding-right: 0.85rem !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
 }
 
 /* Reducir el espacio vertical por defecto entre bloques de Streamlit */
 [data-testid="stVerticalBlock"] {
-    gap: 0.35rem !important;
+    gap: 0.3rem !important;
+    width: 100% !important;
 }
 
 /* FORZAR FILAS HORIZONTALES EN MÓVIL (evitar apilado de st.columns en pantallas < 640px) */
@@ -37,6 +43,7 @@ div[data-testid="stHorizontalBlock"] {
     align-items: center !important;
     gap: 0.35rem !important;
     width: 100% !important;
+    max-width: 100% !important;
 }
 div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
     width: auto !important;
@@ -64,7 +71,6 @@ div[data-testid="stElementContainer"]:has(.qty-minus-marker),
 div[data-testid="stElementContainer"]:has(.qty-plus-marker),
 div[data-testid="stElementContainer"]:has(.prod-name-marker),
 div[data-testid="stElementContainer"]:has(.grid-row),
-div[data-testid="stElementContainer"]:has(.item-row-box),
 div[data-testid="stElementContainer"]:has(.item-row:empty) {
     display: none !important;
 }
@@ -207,22 +213,23 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
 }
 
 /* =====================================================================
-   MODO LISTA: CADA PRODUCTO OCUPA EL 100% DEL ANCHO DE PANTALLA
-   [Icono 60x60 sin línea] | [Todo el ancho restante: Nombre entero + Control cantidad]
+   MODO LISTA: CADA PRODUCTO EN UNA SOLA FILA A ANCHO COMPLETO DE PANTALLA
+   [Icono 60x60 sin borde] | [Nombre completo] | [Control - | valor | +]
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.item-row) {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    gap: 12px !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-height: 62px !important;
+    min-height: 60px !important;
     height: auto !important;
-    margin: 4px 0 !important;
+    margin: 2px 0 !important;
     padding: 4px 0 !important;
-    border-bottom: 1px solid rgba(130, 140, 150, 0.12) !important;
+    border-bottom: 1px solid rgba(130, 140, 150, 0.14) !important;
 }
 
 /* Columna 1: Espacio fijo de 60x60px para el icono SIN LÍNEA ALREDEDOR */
@@ -256,39 +263,28 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-tes
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 2.65rem !important;
+    font-size: 2.55rem !important;
     line-height: 1 !important;
 }
 
-/* Columna 2: Ocupa TODO el ancho restante de la pantalla (calc(100% - 72px)) */
+/* Columna 2: Nombre del producto ocupa TODO el espacio central disponible */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
-    flex: 1 1 calc(100% - 72px) !important;
-    width: calc(100% - 72px) !important;
-    max-width: calc(100% - 72px) !important;
+    flex: 1 1 auto !important;
     min-width: 0 !important;
+    width: auto !important;
     height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
     overflow: visible !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > div[data-testid="stVerticalBlock"] {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stElementContainer"] {
     width: 100% !important;
-    height: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    padding: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
 }
 
-/* Nombre del producto: ocupa el 100% del ancho disponible, entero, limpio y SIN línea */
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
 div[data-testid="stColumn"]:has(.prod-name-marker) div[data-testid="stButton"],
 div[data-testid="stColumn"]:has(.prod-name-marker) button {
     width: 100% !important;
@@ -306,20 +302,20 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button:active {
     box-shadow: none !important;
     border-radius: 0 !important;
     display: flex !important;
-    align-items: flex-start !important;
+    align-items: center !important;
     justify-content: flex-start !important;
     height: auto !important;
-    min-height: 22px !important;
+    min-height: 28px !important;
     color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
-    font-size: 1rem !important;
+    font-size: 0.98rem !important;
     line-height: 1.25 !important;
     text-align: left !important;
     white-space: normal !important;
     word-break: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
     overflow: visible !important;
-    text-overflow: clip !important;
+    text-overflow: unset !important;
 }
 div[data-testid="stColumn"]:has(.prod-name-marker) button > div,
 div[data-testid="stColumn"]:has(.prod-name-marker) button div[data-testid="stMarkdownContainer"],
@@ -335,9 +331,9 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     text-align: left !important;
     white-space: normal !important;
     word-break: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
     overflow: visible !important;
-    text-overflow: clip !important;
+    text-overflow: unset !important;
     color: var(--text-color, inherit) !important;
 }
 
@@ -345,11 +341,11 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     display: block !important;
     width: 100% !important;
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.98rem;
     line-height: 1.25;
-    min-height: 22px;
+    min-height: 24px;
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: break-word !important;
     overflow: visible !important;
     text-align: left;
     margin: 0;
@@ -357,8 +353,21 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     border: none !important;
 }
 
+/* Columna 3 (en modo lista): Ancho fijo exacto para el selector de cantidad */
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(3) {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    min-width: 112px !important;
+    max-width: 112px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+}
+
 /* =====================================================================
-   CONTROL DE CANTIDAD [- | valor | +]: ENTERO, SIN CORTES Y CON PERFIL COMPLETO
+   CONTROL DE CANTIDAD [- | valor | +]: ENTERO Y CON PERFIL ALREDEDOR
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     box-sizing: border-box !important;
@@ -367,9 +376,9 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: 0 !important;
-    width: 114px !important;
-    min-width: 114px !important;
-    max-width: 114px !important;
+    width: 112px !important;
+    min-width: 112px !important;
+    max-width: 112px !important;
     height: 32px !important;
     min-height: 32px !important;
     margin: 0 !important;
@@ -380,10 +389,10 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     background-color: rgba(130, 140, 150, 0.05) !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div[data-testid="stColumn"] {
-    flex: 0 0 37px !important;
-    width: 37px !important;
-    min-width: 37px !important;
-    max-width: 37px !important;
+    flex: 1 1 33.33% !important;
+    width: 33.33% !important;
+    min-width: 34px !important;
+    max-width: 38px !important;
     height: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -424,7 +433,7 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     align-items: center !important;
     justify-content: center !important;
     overflow: visible !important;
-    text-overflow: clip !important;
+    text-overflow: unset !important;
 }
 div[data-testid="stColumn"]:has(.qty-minus-marker) button {
     border-right: 1px solid rgba(130, 140, 150, 0.45) !important;
@@ -445,7 +454,7 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button p {
     min-height: 0 !important;
     line-height: 1 !important;
     overflow: visible !important;
-    text-overflow: clip !important;
+    text-overflow: unset !important;
     color: var(--text-color, inherit) !important;
 }
 
@@ -470,6 +479,9 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button p {
 div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     flex: 1 1 50% !important;
 }
+div[data-testid="stHorizontalBlock"]:has(.grid-row) div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
+    margin: 0 auto !important;
+}
 
 .cat-header {
     font-size: 0.72rem;
@@ -483,7 +495,7 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     padding-bottom: 2px;
 }
 
-/* Botones generales tipo píldora compacta (excluyendo nombre de producto y cantidad) */
+/* Botones generales tipo píldora compacta */
 .stButton > button {
     border-radius: 999px !important;
     padding: 0.15rem 0.6rem !important;
@@ -835,13 +847,14 @@ if st.session_state.vista != "Catalogo":
                             save_listas(todas, urgente=False)
                             st.rerun()
                     else:
-                        c_ico, c_info = st.columns([0.18, 0.82])
+                        c_ico, c_name, c_qty = st.columns([0.16, 0.54, 0.30])
                         with c_ico:
                             st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
-                        with c_info:
+                        with c_name:
                             st.markdown('<span class="prod-name-marker"></span>', unsafe_allow_html=True)
                             if st.button(r["producto"], key=f"et_{idx}"):
                                 modal_edit(idx, r)
+                        with c_qty:
                             render_qty_control(
                                 r["cantidad"],
                                 f"ls_{idx}",
@@ -897,11 +910,12 @@ else:
             for idx, r in ic.iterrows():
                 en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
                 ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                c_ico, c_info = st.columns([0.18, 0.82])
+                c_ico, c_name, c_qty = st.columns([0.16, 0.54, 0.30])
                 with c_ico:
                     st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
-                with c_info:
+                with c_name:
                     st.markdown(f'<div class="prod-name-static">{r["producto"]}</div>', unsafe_allow_html=True)
+                with c_qty:
                     if ca_num > 0:
                         idx_l = en_l.index[0]
                         render_qty_control(
