@@ -33,7 +33,7 @@ div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
 }
 
 /* =====================================================================
-   BARRA SUPERIOR ALINEADA Y LIMPIA
+   BARRA SUPERIOR ALINEADA Y LIMPIA (usando :empty para marcadores)
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
     border-bottom: 1px solid rgba(130, 140, 150, 0.35);
@@ -43,12 +43,11 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
     align-items: flex-end !important;
 }
 
-/* Eliminar altura fantasma de los marcadores markdown dentro de la barra superior */
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stMarkdownContainer"],
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div.element-container:has(.top-bar-marker),
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div.element-container:has(.tab-active-marker),
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stElementContainer"]:has(.top-bar-marker),
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stElementContainer"]:has(.tab-active-marker) {
+/* Ocultar SOLO los bloques de los marcadores vacíos (nunca el texto interno de botones) */
+div:has(> div > div > .top-bar-marker),
+div:has(> div > div > .tab-active-marker),
+div:has(> div > .top-bar-marker),
+div:has(> div > .tab-active-marker) {
     height: 0 !important;
     min-height: 0 !important;
     margin: 0 !important;
@@ -62,7 +61,7 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(2) { f
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(3) { flex: 1.65 1 0% !important; }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) { flex: 0 0 46px !important; }
 
-/* Quitar cajas alrededor y fijar altura exacta sin ocultar el texto (color inherit para tema claro/oscuro) */
+/* Quitar cajas alrededor y fijar altura exacta */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button,
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
     background: transparent !important;
@@ -76,7 +75,7 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPop
     min-height: 2.25rem !important;
     font-size: 0.88rem !important;
     font-weight: 600 !important;
-    color: inherit !important;
+    color: var(--text-color, inherit) !important;
     opacity: 0.72;
     display: flex !important;
     align-items: center !important;
@@ -84,10 +83,17 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPop
     white-space: nowrap !important;
 }
 
+/* Asegurar que el texto dentro de los botones de la barra superior siempre tenga altura y visibilidad */
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button div[data-testid="stMarkdownContainer"],
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button p,
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button div[data-testid="stMarkdownContainer"],
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button p {
-    color: inherit !important;
+    height: auto !important;
+    min-height: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    color: var(--text-color, inherit) !important;
     line-height: 1.2 !important;
 }
 
