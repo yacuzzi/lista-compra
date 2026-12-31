@@ -229,25 +229,55 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) {
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
-    gap: 0 !important;
+    gap: 14px !important;
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
-    height: 60px !important;
+    height: auto !important;
     min-height: 60px !important;
-    max-height: 60px !important;
     margin: 4px 0 !important;
-    padding: 0 !important;
+    padding: 0 0 4px 0 !important;
     border-bottom: 1px solid rgba(130, 140, 150, 0.18) !important;
 }
-/* Los envoltorios externos ocupan el ancho disponible; las columnas
-   conservan sus anchos propios (60px + resto), no 100% cada una. */
+
+/* Envoltorios de Streamlit: el ancho completo corresponde a la fila,
+   no al selector de cantidad ni a una columna individual. */
 div[data-testid="stVerticalBlock"]:has(> div > div[data-testid="stHorizontalBlock"]:has(.item-row)),
 div[data-testid="stElementContainer"]:has(> div > div[data-testid="stHorizontalBlock"]:has(.item-row)) {
     box-sizing: border-box !important;
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
+}
+
+/* Columna del icono: siempre 60px. */
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div[data-testid="stColumn"]:first-child {
+    box-sizing: border-box !important;
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Columna de contenido: todo el espacio restante después del icono y gap. */
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div[data-testid="stColumn"]:last-child {
+    box-sizing: border-box !important;
+    flex: 1 1 0% !important;
+    width: calc(100% - 74px) !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 74px) !important;
+    height: auto !important;
+    min-height: 60px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    overflow: visible !important;
 }
 
 /* Hijo directo 1 (Columna del icono): 60px x 60px */
@@ -290,7 +320,7 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:first-child [data-test
 }
 
 /* Hijo directo 2 (Columna derecha): 100% del resto de pantalla y 60px de alto */
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div[data-testid="stColumn"]:last-child {
     box-sizing: border-box !important;
     flex: 0 0 calc(100% - 60px) !important;
     width: calc(100% - 60px) !important;
@@ -1001,7 +1031,7 @@ if st.session_state.vista != "Catalogo":
                             save_listas(todas, urgente=False)
                             st.rerun()
                     else:
-                        c_ico, c_body = st.columns([0.15, 0.85])
+                        c_ico, c_body = st.columns([60, 1], gap="small")
                         with c_ico:
                             st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
                         with c_body:
@@ -1063,7 +1093,7 @@ else:
             for idx, r in ic.iterrows():
                 en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
                 ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                c_ico, c_body = st.columns([0.15, 0.85])
+                c_ico, c_body = st.columns([60, 1], gap="small")
                 with c_ico:
                     st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
                 with c_body:
