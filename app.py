@@ -95,6 +95,10 @@ if "comprando" not in st.session_state:
 if "iconos" not in st.session_state:
     st.session_state.iconos = False
 
+# Aplicar cambio de lista pendiente ANTES de crear el widget selectbox
+if "siguiente_lista" in st.session_state:
+    st.session_state.sel_l = st.session_state.pop("siguiente_lista")
+
 def sync_pendiente(forzar=False):
     ahora = time.time()
     ultimo = st.session_state.get("ultimo_guardado", 0)
@@ -154,7 +158,7 @@ with st.sidebar:
         if st.button("Crear", type="primary", width="stretch") and nn.strip():
             nl = nn.strip().capitalize()
             st.session_state.listas = sorted(list(set(st.session_state.listas + [nl])))
-            st.session_state.sel_l = nl
+            st.session_state.siguiente_lista = nl
             st.rerun()
         st.divider()
         lo = st.selectbox("Duplicar de:", st.session_state.listas, index=st.session_state.listas.index(l_act))
@@ -166,7 +170,7 @@ with st.sidebar:
                 orig["nombre_lista"], orig["en_carrito"] = dl, False
                 save_listas(pd.concat([todas[todas["nombre_lista"] != dl], orig], ignore_index=True), urgente=True)
             st.session_state.listas = sorted(list(set(st.session_state.listas + [dl])))
-            st.session_state.sel_l = dl
+            st.session_state.siguiente_lista = dl
             st.rerun()
     st.divider()
     if st.button("Cargar Top 15 habituales", width="stretch") and not cat_df.empty:
@@ -185,6 +189,7 @@ with st.sidebar:
     if len(st.session_state.listas) > 1 and st.button(f"Eliminar '{l_act}'", width="stretch"):
         save_listas(todas[todas["nombre_lista"] != l_act].reset_index(drop=True), urgente=True)
         st.session_state.listas.remove(l_act)
+        st.session_state.siguiente_lista = st.session_state.listas[0]
         st.rerun()
     st.divider()
     if st.button("Guardar y Sincronizar Drive", width="stretch"):
