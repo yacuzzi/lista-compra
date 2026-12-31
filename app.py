@@ -21,12 +21,12 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button::before { content: "+"; 
 .icon-card-title { font-weight: 700; font-size: 0.85rem; margin-top: 4px; color: #212529; }
 .icon-card-qty { font-size: 0.8rem; font-weight: 700; color: #2D6A4F; }
 .carrito-badge { text-align: right; font-size: 0.85rem; font-weight: 600; color: #495057; padding-top: 6px; }
-/* Ocultar menú de Streamlit, Deploy y Manage app */
-#MainMenu {visibility: hidden;}
-header [data-testid="stToolbar"] {display: none !important;}
-footer {visibility: hidden;}
+/* Ocultar solo el menú de 3 puntos de Streamlit, botón Deploy y pie de página */
+#MainMenu {visibility: hidden !important;}
 .stAppDeployButton {display: none !important;}
-div[data-testid="stStatusWidget"] {display: none !important;}
+footer {visibility: hidden !important;}
+[data-testid="stHeaderActionElements"] {display: none !important;}
+
 
 </style>""",
     unsafe_allow_html=True,
