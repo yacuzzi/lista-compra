@@ -18,27 +18,35 @@ footer { visibility: hidden !important; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
 header[data-testid="stHeader"] { display: none !important; }
 
-/* Contenedor principal a ancho completo real sin estrechamiento */
+/* Contenedor principal a ancho completo real (100% pantalla sin límites) */
 .main .block-container,
 [data-testid="stMainBlockContainer"],
+[data-testid="stAppViewContainer"],
+[data-testid="stAppViewContainer"] > section,
 [data-testid="stAppViewContainer"] > section > div,
+section[data-testid="stMain"],
 section[data-testid="stMain"] > div,
 .block-container {
-    width: 100% !important;
+    width: 100vw !important;
     max-width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
     padding-top: 0.75rem !important;
     padding-bottom: 1.5rem !important;
     padding-left: 0.75rem !important;
     padding-right: 0.75rem !important;
 }
 
-/* Reducir espacio vertical entre bloques y forzar ancho completo en contenedores verticales */
+/* Reducir espacio vertical entre bloques y forzar ancho 100% en todos los contenedores verticales */
 [data-testid="stVerticalBlock"],
 [data-testid="stVerticalBlockBorderWrapper"],
-[data-testid="stElementContainer"] {
+[data-testid="stElementContainer"],
+[data-testid="stLayoutWrapper"] {
     gap: 0.3rem !important;
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
 }
 
 /* =====================================================================
@@ -213,10 +221,10 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
 }
 
 /* =====================================================================
-   MODO LISTA: ANCHO COMPLETO DE PANTALLA (100% REAL)
-   Izquierda: Icono 60x60 | Separación >= 12px | Derecha: Línea 1 Nombre, Línea 2 Control
+   MODO LISTA: CONTENEDOR DE PRODUCTO 100% ANCHO Y 60PX DE ALTO
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.item-row) {
+    box-sizing: border-box !important;
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -225,10 +233,12 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) {
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
-    min-height: 64px !important;
-    margin: 2px 0 !important;
-    padding: 6px 0 !important;
-    border-bottom: 1px solid rgba(130, 140, 150, 0.16) !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
+    margin: 4px 0 !important;
+    padding: 0 !important;
+    border-bottom: 1px solid rgba(130, 140, 150, 0.18) !important;
 }
 
 /* Columna 1: Espacio fijo de 60x60px limpio sin borde */
@@ -238,6 +248,8 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) {
     min-width: 60px !important;
     max-width: 60px !important;
     height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
     padding: 0 !important;
     margin: 0 !important;
 }
@@ -246,6 +258,8 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-tes
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-testid="stMarkdown"] {
     width: 60px !important;
     height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
     margin: 0 !important;
     padding: 0 !important;
     gap: 0 !important;
@@ -266,24 +280,34 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-tes
     line-height: 1 !important;
 }
 
-/* Columna 2: Ocupa TODO el ancho restante y deja 14px de separación del icono */
+/* Columna 2: Ocupa el 100% del ancho restante de la pantalla y 60px de alto */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
     flex: 1 1 auto !important;
     width: calc(100% - 60px) !important;
-    min-width: 0 !important;
-    max-width: none !important;
+    min-width: calc(100% - 60px) !important;
+    max-width: calc(100% - 60px) !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
     padding: 0 0 0 14px !important;
     margin: 0 !important;
     box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlockBorderWrapper"] {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
+    justify-content: center !important;
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
     gap: 5px !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -317,8 +341,9 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button:active {
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    height: 24px !important;
-    min-height: 24px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
     color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
     font-size: 1.02rem !important;
@@ -355,7 +380,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     font-weight: 700;
     font-size: 1.02rem;
     line-height: 1.2;
-    height: 24px;
+    height: 23px;
     white-space: nowrap !important;
     word-break: keep-all !important;
     overflow: hidden !important;
@@ -367,8 +392,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
 }
 
 /* =====================================================================
-   LÍNEA 2: CONTROL DE CANTIDAD [- | valor | +]
-   Ancho 143px y altura compacta (26px)
+   LÍNEA 2: CONTROL DE CANTIDAD [- | valor | +] (143px x 26px)
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     box-sizing: border-box !important;
