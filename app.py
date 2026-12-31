@@ -206,7 +206,7 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
 
 /* =====================================================================
    MODO LISTA: CADA PRODUCTO EN SU PROPIA LÍNEA SIN AMONTONARSE
-   [Espacio 60x60px] | [Nombre arriba + Caja cantidad abajo]
+   [Espacio 60x60px sin borde] | [Nombre completo limpio + Caja cantidad con perfil]
    ===================================================================== */
 div[data-testid="stVerticalBlockBorderWrapper"]:has(.item-row-box),
 div[data-testid="stVerticalBlock"]:has(> div[data-testid="stHorizontalBlock"] .item-row) {
@@ -218,18 +218,18 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    align-items: stretch !important;
-    gap: 12px !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
     width: 100% !important;
-    height: 60px !important;
     min-height: 60px !important;
+    height: auto !important;
     margin: 6px 0 !important;
     padding: 0 !important;
     position: relative !important;
     clear: both !important;
 }
 
-/* Espacio estrictamente reservado de 60x60 px para el icono */
+/* Espacio estrictamente reservado de 60x60 px para el icono SIN LÍNEA ALREDEDOR */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) {
     flex: 0 0 60px !important;
     width: 60px !important;
@@ -259,41 +259,40 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-tes
     min-height: 60px !important;
     max-width: 60px !important;
     max-height: 60px !important;
-    border-radius: 14px;
-    background: rgba(130, 140, 150, 0.10);
-    border: 1px solid rgba(130, 140, 150, 0.22);
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 2.35rem !important;
+    font-size: 2.55rem !important;
     line-height: 1 !important;
-    overflow: hidden !important;
 }
 
-/* Columna derecha de 60px de alto: nombre alineado por arriba y cantidad por abajo */
+/* Columna derecha: nombre entero arriba y control de cantidad abajo */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
-    height: 60px !important;
     min-height: 60px !important;
+    height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
-    overflow: hidden !important;
+    overflow: visible !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > div[data-testid="stVerticalBlock"] {
-    height: 60px !important;
     min-height: 60px !important;
-    max-height: 60px !important;
+    height: auto !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
     align-items: flex-start !important;
-    gap: 0 !important;
-    padding: 0 !important;
+    gap: 6px !important;
+    padding: 2px 0 !important;
     margin: 0 !important;
 }
 
-/* Línea 1: Nombre del producto alineado por arriba junto al icono */
+/* Línea 1: Nombre del producto entero, limpio y SIN línea alrededor */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:first-of-type {
     margin: 0 !important;
     padding: 0 !important;
@@ -306,136 +305,157 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     margin: 0 !important;
     padding: 0 !important;
 }
-div[data-testid="stColumn"]:has(.prod-name-marker) button {
+div[data-testid="stColumn"]:has(.prod-name-marker) button,
+div[data-testid="stColumn"]:has(.prod-name-marker) button:hover,
+div[data-testid="stColumn"]:has(.prod-name-marker) button:focus,
+div[data-testid="stColumn"]:has(.prod-name-marker) button:active {
     background: transparent !important;
     border: none !important;
+    outline: none !important;
     box-shadow: none !important;
+    border-radius: 0 !important;
     display: flex !important;
     align-items: flex-start !important;
     justify-content: flex-start !important;
-    height: 24px !important;
-    min-height: 24px !important;
-    color: inherit !important;
+    height: auto !important;
+    min-height: 22px !important;
+    color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
     font-size: 0.98rem !important;
-    line-height: 1.2 !important;
+    line-height: 1.25 !important;
     text-align: left !important;
+    white-space: normal !important;
+    overflow: visible !important;
 }
 div[data-testid="stColumn"]:has(.prod-name-marker) button > div,
 div[data-testid="stColumn"]:has(.prod-name-marker) button div[data-testid="stMarkdownContainer"],
 div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     margin: 0 !important;
     padding: 0 !important;
-    line-height: 1.2 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1.25 !important;
     text-align: left !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    color: var(--text-color, inherit) !important;
 }
 
 .prod-name-static {
     font-weight: 700;
     font-size: 0.98rem;
-    line-height: 1.2;
-    height: 24px;
+    line-height: 1.25;
+    min-height: 22px;
     width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    word-break: break-word;
+    overflow: visible;
     text-align: left;
     margin: 0;
     padding: 0;
+    border: none !important;
 }
 
-/* Línea 2: Caja unificada [-][ 1 ][+] alineada por abajo con el icono */
+/* Línea 2: Control de cantidad entero [-][ valor ][+] con perfil completo alrededor */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
+    box-sizing: border-box !important;
     display: inline-flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: 0 !important;
-    width: 96px !important;
-    min-width: 96px !important;
-    max-width: 96px !important;
-    height: 28px !important;
-    min-height: 28px !important;
+    width: 108px !important;
+    min-width: 108px !important;
+    max-width: 108px !important;
+    height: 30px !important;
+    min-height: 30px !important;
     margin: 0 !important;
     padding: 0 !important;
+    border: 1.5px solid rgba(130, 140, 150, 0.55) !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    background-color: rgba(130, 140, 150, 0.06) !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div[data-testid="stColumn"] {
     padding: 0 !important;
     margin: 0 !important;
-    height: 28px !important;
+    height: 100% !important;
     display: flex !important;
     align-items: stretch !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(1) { flex: 0 0 32px !important; width: 32px !important; }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(2) { flex: 0 0 32px !important; width: 32px !important; }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(3) { flex: 0 0 32px !important; width: 32px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(1) { flex: 0 0 35px !important; width: 35px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(2) { flex: 0 0 35px !important; width: 35px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(3) { flex: 0 0 35px !important; width: 35px !important; }
 
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stElementContainer"],
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stButton"] {
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stButton"],
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stMarkdown"] {
     margin: 0 !important;
     padding: 0 !important;
     gap: 0 !important;
     width: 100% !important;
-    height: 28px !important;
-    min-height: 28px !important;
+    height: 100% !important;
+    min-height: 0 !important;
 }
 
-div[data-testid="stColumn"]:has(.qty-minus-marker) button {
-    border-radius: 8px 0 0 8px !important;
+div[data-testid="stColumn"]:has(.qty-minus-marker) button,
+div[data-testid="stColumn"]:has(.qty-plus-marker) button {
+    border-radius: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
-    width: 32px !important;
-    min-width: 32px !important;
-    height: 28px !important;
-    min-height: 28px !important;
-    border: 1px solid rgba(130, 140, 150, 0.35) !important;
-    border-right: none !important;
-    background-color: rgba(130, 140, 150, 0.08) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
-    font-size: 0.95rem !important;
+    font-size: 1rem !important;
     line-height: 1 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+}
+div[data-testid="stColumn"]:has(.qty-minus-marker) button {
+    border-right: 1px solid rgba(130, 140, 150, 0.35) !important;
 }
 div[data-testid="stColumn"]:has(.qty-plus-marker) button {
-    border-radius: 0 8px 8px 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    width: 32px !important;
-    min-width: 32px !important;
-    height: 28px !important;
-    min-height: 28px !important;
-    border: 1px solid rgba(130, 140, 150, 0.35) !important;
-    border-left: none !important;
-    background-color: rgba(130, 140, 150, 0.08) !important;
-    font-weight: 700 !important;
-    font-size: 0.95rem !important;
-    line-height: 1 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    border-left: 1px solid rgba(130, 140, 150, 0.35) !important;
 }
+div[data-testid="stColumn"]:has(.qty-minus-marker) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stColumn"]:has(.qty-minus-marker) button p,
+div[data-testid="stColumn"]:has(.qty-plus-marker) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stColumn"]:has(.qty-plus-marker) button p {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1 !important;
+    color: var(--text-color, inherit) !important;
+}
+
 .qty-box {
     box-sizing: border-box !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 32px !important;
-    height: 28px !important;
+    width: 100% !important;
+    height: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
-    background-color: rgba(130, 140, 150, 0.14);
-    border-top: 1px solid rgba(130, 140, 150, 0.35);
-    border-bottom: 1px solid rgba(130, 140, 150, 0.35);
+    background-color: rgba(130, 140, 150, 0.12);
+    border: none !important;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.88rem;
     line-height: 1;
-    color: inherit;
+    color: var(--text-color, inherit);
 }
 
 /* Vista cuadrícula en 2 columnas reales en móvil */
