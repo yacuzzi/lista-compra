@@ -33,21 +33,23 @@ div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
 }
 
 /* =====================================================================
-   BARRA SUPERIOR ALINEADA Y LIMPIA (usando :empty para marcadores)
+   BARRA SUPERIOR ALINEADA Y LIMPIA
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
     border-bottom: 1px solid rgba(130, 140, 150, 0.35);
     padding-bottom: 0 !important;
-    margin-bottom: 0.65rem !important;
+    margin-bottom: 0.35rem !important;
     gap: 0.15rem !important;
     align-items: flex-end !important;
 }
 
-/* Ocultar SOLO los bloques de los marcadores vacíos (nunca el texto interno de botones) */
+/* Ocultar SOLO los bloques de los marcadores vacíos (sin afectar al texto interno de botones) */
 div:has(> div > div > .top-bar-marker),
 div:has(> div > div > .tab-active-marker),
 div:has(> div > .top-bar-marker),
-div:has(> div > .tab-active-marker) {
+div:has(> div > .tab-active-marker),
+div:has(> div > div > .act-row),
+div:has(> div > .act-row) {
     height: 0 !important;
     min-height: 0 !important;
     margin: 0 !important;
@@ -117,9 +119,66 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) but
     padding: 0 !important;
 }
 
-/* Fila de acciones: Añadir | Comprando */
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) { flex: 1 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) { flex: 1 1 0% !important; }
+/* =====================================================================
+   FILA DE ACCIONES: [⊕ Añadir productos] | [Comprando]
+   ===================================================================== */
+div[data-testid="stHorizontalBlock"]:has(.act-row) {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    margin-bottom: 0.25rem !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) { flex: 1.35 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) { flex: 0.9 1 0% !important; }
+
+div[data-testid="stHorizontalBlock"]:has(.act-row) button {
+    margin: 0 !important;
+    height: 2rem !important;
+    min-height: 2rem !important;
+}
+
+/* Botón Añadir productos: sin línea alrededor y texto justo a continuación del círculo verde + */
+div[data-testid="stColumn"]:has(.btn-add-marker) button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0.4rem !important;
+    color: var(--text-color, inherit) !important;
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+}
+div[data-testid="stColumn"]:has(.btn-add-marker) button::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #2D6A4F;
+    color: white;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+div[data-testid="stColumn"]:has(.btn-add-marker) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stColumn"]:has(.btn-add-marker) button p {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    color: var(--text-color, inherit) !important;
+}
 
 /* Filas de productos */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) { flex: 1 1 auto !important; overflow: hidden !important; }
@@ -145,7 +204,7 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #52796F;
-    margin-top: 12px;
+    margin-top: 10px;
     margin-bottom: 6px;
     border-bottom: 1px solid rgba(130, 140, 150, 0.25);
     padding-bottom: 2px;
@@ -163,35 +222,6 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-}
-
-/* Botón Añadir con círculo verde + */
-div[data-testid="stColumn"]:has(.btn-add-marker) button {
-    background: transparent !important;
-    border: 1px solid rgba(45, 106, 79, 0.45) !important;
-    box-shadow: none !important;
-    padding-left: 0.35rem !important;
-    padding-right: 0.6rem !important;
-    color: inherit !important;
-    font-size: 0.84rem !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-}
-div[data-testid="stColumn"]:has(.btn-add-marker) button::before {
-    content: "+";
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 19px;
-    width: 19px;
-    height: 19px;
-    border-radius: 50%;
-    background-color: #2D6A4F;
-    color: white;
-    font-weight: 700;
-    font-size: 0.9rem;
 }
 
 /* Estética del bloque [-][ 1 ][+] */
@@ -266,7 +296,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button {
     font-size: 0.78rem;
     font-weight: 600;
     color: #52796F;
-    margin-top: 4px;
+    margin-top: 2px;
     margin-bottom: 4px;
 }
 </style>""", unsafe_allow_html=True)
@@ -549,10 +579,10 @@ comp = ldf[ldf["en_carrito"]] if not ldf.empty else pd.DataFrame()
 # VISTA 1: LISTA ACTUAL
 # ==========================================
 if st.session_state.vista != "Catalogo":
-    b_add, b_comp = st.columns([1, 1])
+    b_add, b_comp = st.columns([1.35, 0.9])
     with b_add:
         st.markdown('<span class="act-row btn-add-marker"></span>', unsafe_allow_html=True)
-        if st.button("Añadir", key="b_add_top", width="stretch"):
+        if st.button("Añadir productos", key="b_add_top", width="stretch"):
             modal_add(l_act)
 
     with b_comp:
@@ -569,7 +599,7 @@ if st.session_state.vista != "Catalogo":
     st.markdown(f'<div class="carrito-badge">En carrito: {len(comp)} / {len(ldf)}{estado_sync}</div>', unsafe_allow_html=True)
 
     if ldf.empty:
-        st.info("Lista vacía. Pulsa + Añadir arriba.")
+        st.info("Lista vacía. Pulsa + Añadir productos arriba.")
     else:
         for cat in sorted(pend["categoria"].unique()):
             st.markdown(f'<div class="cat-header">{cat}</div>', unsafe_allow_html=True)
