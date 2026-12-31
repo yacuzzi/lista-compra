@@ -18,10 +18,11 @@ footer { visibility: hidden !important; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
 header[data-testid="stHeader"] { display: none !important; }
 
-/* Contenedor principal a ancho completo real */
+/* Contenedor principal a ancho completo real sin estrechamiento */
 .main .block-container,
 [data-testid="stMainBlockContainer"],
-[data-testid="stAppViewContainer"] > section > div {
+[data-testid="stAppViewContainer"] > section > div,
+section[data-testid="stMain"] > div {
     width: 100% !important;
     max-width: 100% !important;
     padding-top: 0.75rem !important;
@@ -30,10 +31,11 @@ header[data-testid="stHeader"] { display: none !important; }
     padding-right: 0.75rem !important;
 }
 
-/* Reducir el espacio vertical por defecto entre bloques de Streamlit */
+/* Reducir espacio vertical entre bloques y forzar ancho completo en contenedores verticales */
 [data-testid="stVerticalBlock"] {
     gap: 0.3rem !important;
     width: 100% !important;
+    max-width: 100% !important;
 }
 
 /* =====================================================================
@@ -209,7 +211,7 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
 
 /* =====================================================================
    MODO LISTA: ANCHO COMPLETO DE PANTALLA
-   Columna izq: Icono 60x60 | Columna der: Nombre arriba + Control abajo
+   Izquierda: Icono 60x60 | Derecha: Línea 1 Nombre (1 línea), Línea 2 Control
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.item-row) {
     display: flex !important;
@@ -262,29 +264,32 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-tes
 
 /* Columna 2: Ocupa TODO el ancho restante de la pantalla */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
-    flex: 1 1 auto !important;
-    width: auto !important;
+    flex: 1 1 0% !important;
+    width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > [data-testid="stVerticalBlock"] {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlockBorderWrapper"] {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
     width: 100% !important;
+    max-width: 100% !important;
     gap: 6px !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] {
     width: 100% !important;
+    max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 
-/* Nombre del producto (línea superior, ancho completo, sin bordes ni recortes) */
+/* LÍNEA 1: Nombre del producto en una sola línea (sin envolver verticalmente) */
 div[data-testid="stColumn"]:has(.prod-name-marker) div[data-testid="stButton"],
 div[data-testid="stColumn"]:has(.prod-name-marker) button {
     width: 100% !important;
@@ -304,18 +309,17 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button:active {
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    height: auto !important;
-    min-height: 24px !important;
+    height: 26px !important;
+    min-height: 26px !important;
     color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
     font-size: 1.02rem !important;
     line-height: 1.25 !important;
     text-align: left !important;
-    white-space: normal !important;
-    word-break: normal !important;
-    overflow-wrap: break-word !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
 div[data-testid="stColumn"]:has(.prod-name-marker) button > div,
 div[data-testid="stColumn"]:has(.prod-name-marker) button div[data-testid="stMarkdownContainer"],
@@ -329,24 +333,25 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     padding: 0 !important;
     line-height: 1.25 !important;
     text-align: left !important;
-    white-space: normal !important;
-    word-break: normal !important;
-    overflow-wrap: break-word !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     color: var(--text-color, inherit) !important;
 }
 
 .prod-name-static {
     display: block !important;
     width: 100% !important;
+    max-width: 100% !important;
     font-weight: 700;
     font-size: 1.02rem;
     line-height: 1.25;
-    min-height: 22px;
-    white-space: normal !important;
-    overflow-wrap: break-word !important;
-    overflow: visible !important;
+    height: 24px;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     text-align: left;
     margin: 0;
     padding: 0;
@@ -354,7 +359,7 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button p {
 }
 
 /* =====================================================================
-   CONTROL DE CANTIDAD [- | valor | +]: EN SU PROPIA LÍNEA, ENTERO Y PERFILADO
+   LÍNEA 2: CONTROL DE CANTIDAD [- | valor | +] ENTERO Y PERFILADO
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     box-sizing: border-box !important;
@@ -363,11 +368,11 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: 0 !important;
-    width: 120px !important;
-    min-width: 120px !important;
-    max-width: 120px !important;
-    height: 32px !important;
-    min-height: 32px !important;
+    width: 132px !important;
+    min-width: 132px !important;
+    max-width: 132px !important;
+    height: 34px !important;
+    min-height: 34px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 1.5px solid rgba(130, 140, 150, 0.65) !important;
@@ -376,10 +381,10 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     background-color: rgba(130, 140, 150, 0.05) !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div[data-testid="stColumn"] {
-    flex: 1 1 40px !important;
-    width: 40px !important;
-    min-width: 40px !important;
-    max-width: 40px !important;
+    flex: 0 0 43px !important;
+    width: 43px !important;
+    min-width: 43px !important;
+    max-width: 43px !important;
     height: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -414,7 +419,7 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     background-color: transparent !important;
     color: var(--text-color, inherit) !important;
     font-weight: 700 !important;
-    font-size: 1.1rem !important;
+    font-size: 1.15rem !important;
     line-height: 1 !important;
     display: flex !important;
     align-items: center !important;
@@ -457,7 +462,7 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button p {
     background-color: rgba(130, 140, 150, 0.14);
     border: none !important;
     font-weight: 700;
-    font-size: 0.94rem;
+    font-size: 0.96rem;
     line-height: 1;
     color: var(--text-color, inherit);
 }
@@ -528,8 +533,9 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) div[data-testid="stHorizonta
     font-size: 0.82rem;
     margin-top: 2px;
     max-width: 100%;
-    white-space: normal;
-    word-break: break-word;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .carrito-badge {
@@ -843,7 +849,7 @@ if st.session_state.vista != "Catalogo":
                             save_listas(todas, urgente=False)
                             st.rerun()
                     else:
-                        c_ico, c_body = st.columns([0.18, 0.82])
+                        c_ico, c_body = st.columns([0.15, 0.85])
                         with c_ico:
                             st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
                         with c_body:
@@ -905,7 +911,7 @@ else:
             for idx, r in ic.iterrows():
                 en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
                 ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                c_ico, c_body = st.columns([0.18, 0.82])
+                c_ico, c_body = st.columns([0.15, 0.85])
                 with c_ico:
                     st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
                 with c_body:
