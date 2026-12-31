@@ -240,6 +240,15 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) {
     padding: 0 !important;
     border-bottom: 1px solid rgba(130, 140, 150, 0.18) !important;
 }
+/* Streamlit añade envoltorios intermedios: ninguno debe estrechar la fila. */
+div[data-testid="stVerticalBlock"]:has(> div > div[data-testid="stHorizontalBlock"]:has(.item-row)),
+div[data-testid="stElementContainer"]:has(> div > div[data-testid="stHorizontalBlock"]:has(.item-row)),
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div[data-testid="stColumn"] {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+}
 
 /* Hijo directo 1 (Columna del icono): 60px x 60px */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:first-child {
@@ -282,10 +291,11 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:first-child [data-test
 
 /* Hijo directo 2 (Columna derecha): 100% del resto de pantalla y 60px de alto */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child {
-    flex: 1 1 0% !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
+    box-sizing: border-box !important;
+    flex: 0 0 calc(100% - 60px) !important;
+    width: calc(100% - 60px) !important;
+    min-width: calc(100% - 60px) !important;
+    max-width: calc(100% - 60px) !important;
     height: 60px !important;
     min-height: 60px !important;
     max-height: 60px !important;
@@ -319,6 +329,14 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testi
     max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child > *,
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child > * > *,
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testid="stVerticalBlock"] > * {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
 }
 
 /* LÍNEA 1: Nombre del producto en una sola línea a ancho completo */
@@ -397,6 +415,7 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-te
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     box-sizing: border-box !important;
+    flex: 0 0 143px !important;
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
