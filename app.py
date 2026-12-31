@@ -27,7 +27,7 @@ header[data-testid="stHeader"] { display: none !important; }
 section[data-testid="stMain"],
 section[data-testid="stMain"] > div,
 .block-container {
-    width: 100vw !important;
+    width: 100% !important;
     max-width: 100% !important;
     min-width: 100% !important;
     box-sizing: border-box !important;
@@ -37,7 +37,7 @@ section[data-testid="stMain"] > div,
     padding-right: 0.75rem !important;
 }
 
-/* Reducir espacio vertical entre bloques y forzar ancho 100% en todos los contenedores verticales */
+/* Reducir espacio vertical entre bloques y forzar ancho 100% en todos los contenedores */
 [data-testid="stVerticalBlock"],
 [data-testid="stVerticalBlockBorderWrapper"],
 [data-testid="stElementContainer"],
@@ -45,7 +45,6 @@ section[data-testid="stMain"] > div,
     gap: 0.3rem !important;
     width: 100% !important;
     max-width: 100% !important;
-    min-width: 0 !important;
     box-sizing: border-box !important;
 }
 
@@ -221,7 +220,7 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
 }
 
 /* =====================================================================
-   MODO LISTA: CONTENEDOR DE PRODUCTO 100% ANCHO Y 60PX DE ALTO
+   MODO LISTA: CONTENEDOR DE PRODUCTO (ANCHO 100% Y ALTO 60PX)
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.item-row) {
     box-sizing: border-box !important;
@@ -241,8 +240,8 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) {
     border-bottom: 1px solid rgba(130, 140, 150, 0.18) !important;
 }
 
-/* Columna 1: Espacio fijo de 60x60px limpio sin borde */
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) {
+/* Hijo directo 1 (Columna del icono): 60px x 60px */
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:first-child {
     flex: 0 0 60px !important;
     width: 60px !important;
     min-width: 60px !important;
@@ -253,9 +252,9 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) {
     padding: 0 !important;
     margin: 0 !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-testid="stVerticalBlock"],
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-testid="stElementContainer"],
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-testid="stMarkdown"] {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:first-child [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:first-child [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:first-child [data-testid="stMarkdown"] {
     width: 60px !important;
     height: 60px !important;
     min-height: 60px !important;
@@ -280,12 +279,12 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-tes
     line-height: 1 !important;
 }
 
-/* Columna 2: Ocupa el 100% del ancho restante de la pantalla y 60px de alto */
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
-    flex: 1 1 auto !important;
-    width: calc(100% - 60px) !important;
-    min-width: calc(100% - 60px) !important;
-    max-width: calc(100% - 60px) !important;
+/* Hijo directo 2 (Columna derecha): 100% del resto de pantalla y 60px de alto */
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child {
+    flex: 1 1 0% !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
     height: 60px !important;
     min-height: 60px !important;
     max-height: 60px !important;
@@ -296,8 +295,9 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
     flex-direction: column !important;
     justify-content: center !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlock"],
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlockBorderWrapper"] {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child > div,
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testid="stVerticalBlockBorderWrapper"] {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -312,7 +312,7 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-tes
     margin: 0 !important;
     padding: 0 !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stElementContainer"] {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child [data-testid="stElementContainer"] {
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
@@ -321,18 +321,18 @@ div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-tes
 }
 
 /* LÍNEA 1: Nombre del producto en una sola línea a ancho completo */
-div[data-testid="stColumn"]:has(.prod-name-marker) div[data-testid="stButton"],
-div[data-testid="stColumn"]:has(.prod-name-marker) button {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button {
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
 }
-div[data-testid="stColumn"]:has(.prod-name-marker) button,
-div[data-testid="stColumn"]:has(.prod-name-marker) button:hover,
-div[data-testid="stColumn"]:has(.prod-name-marker) button:focus,
-div[data-testid="stColumn"]:has(.prod-name-marker) button:active {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button,
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button:hover,
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button:focus,
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button:active {
     background: transparent !important;
     border: none !important;
     outline: none !important;
@@ -354,9 +354,9 @@ div[data-testid="stColumn"]:has(.prod-name-marker) button:active {
     overflow: hidden !important;
     text-overflow: ellipsis !important;
 }
-div[data-testid="stColumn"]:has(.prod-name-marker) button > div,
-div[data-testid="stColumn"]:has(.prod-name-marker) button div[data-testid="stMarkdownContainer"],
-div[data-testid="stColumn"]:has(.prod-name-marker) button p {
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button > div,
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:last-child div[data-testid="stButton"] > button p {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -414,7 +414,7 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     overflow: hidden !important;
     background-color: rgba(130, 140, 150, 0.05) !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div[data-testid="stColumn"] {
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div {
     flex: 1 1 0% !important;
     width: auto !important;
     min-width: 0 !important;
@@ -442,8 +442,8 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stMarkdo
     max-height: 23px !important;
 }
 
-div[data-testid="stColumn"]:has(.qty-minus-marker) button,
-div[data-testid="stColumn"]:has(.qty-plus-marker) button {
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:first-child button,
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:last-child button {
     border-radius: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -466,18 +466,15 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     overflow: visible !important;
     text-overflow: unset !important;
 }
-div[data-testid="stColumn"]:has(.qty-minus-marker) button {
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:first-child button {
     border-right: 1px solid rgba(130, 140, 150, 0.45) !important;
 }
-div[data-testid="stColumn"]:has(.qty-plus-marker) button {
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:last-child button {
     border-left: 1px solid rgba(130, 140, 150, 0.45) !important;
 }
-div[data-testid="stColumn"]:has(.qty-minus-marker) button > div,
-div[data-testid="stColumn"]:has(.qty-minus-marker) button div[data-testid="stMarkdownContainer"],
-div[data-testid="stColumn"]:has(.qty-minus-marker) button p,
-div[data-testid="stColumn"]:has(.qty-plus-marker) button > div,
-div[data-testid="stColumn"]:has(.qty-plus-marker) button div[data-testid="stMarkdownContainer"],
-div[data-testid="stColumn"]:has(.qty-plus-marker) button p {
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) button > div,
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) button p {
     margin: 0 !important;
     padding: 0 !important;
     width: auto !important;
@@ -895,7 +892,7 @@ if st.session_state.vista != "Catalogo":
                             st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
                         with c_body:
                             st.markdown('<span class="prod-name-marker"></span>', unsafe_allow_html=True)
-                            if st.button(r["producto"], key=f"et_{idx}"):
+                            if st.button(r["producto"], key=f"et_{idx}", width="stretch"):
                                 modal_edit(idx, r)
                             render_qty_control(
                                 r["cantidad"],
