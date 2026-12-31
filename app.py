@@ -2,6 +2,7 @@ import time
 import pandas as pd
 import streamlit as st
 from streamlit_gsheets import GSheetsConnection
+from iconos import get_ico
 
 st.set_page_config(page_title="Lista de la compra", page_icon="📝", layout="centered", initial_sidebar_state="collapsed")
 
@@ -204,103 +205,173 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button p {
 }
 
 /* =====================================================================
-   FILA DE PRODUCTO CON ICONO 60x60 Y DOS LÍNEAS A LA DERECHA
+   MODO LISTA: CADA PRODUCTO EN SU PROPIA LÍNEA SIN AMONTONARSE
+   [Espacio 60x60px] | [Nombre arriba + Caja cantidad abajo]
    ===================================================================== */
-div[data-testid="stHorizontalBlock"]:has(.item-row) {
-    align-items: center !important;
-    gap: 10px !important;
-    padding: 4px 0 !important;
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.item-row-box),
+div[data-testid="stVerticalBlock"]:has(> div[data-testid="stHorizontalBlock"] .item-row) {
+    width: 100% !important;
+    display: block !important;
 }
+
+div[data-testid="stHorizontalBlock"]:has(.item-row) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    margin: 6px 0 !important;
+    padding: 0 !important;
+    position: relative !important;
+    clear: both !important;
+}
+
+/* Espacio estrictamente reservado de 60x60 px para el icono */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) {
     flex: 0 0 60px !important;
     width: 60px !important;
+    min-width: 60px !important;
     max-width: 60px !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    overflow: hidden !important;
-}
-div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) [data-testid="stVerticalBlock"] {
-    gap: 4px !important;
-    align-items: flex-start !important;
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) [data-testid="stMarkdown"] {
+    width: 60px !important;
+    height: 60px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
 }
 
-/* Caja del icono 60x60 px */
 .item-icon-60 {
-    width: 60px;
-    height: 60px;
-    min-width: 60px;
-    min-height: 60px;
+    box-sizing: border-box !important;
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    min-height: 60px !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
     border-radius: 14px;
     background: rgba(130, 140, 150, 0.10);
     border: 1px solid rgba(130, 140, 150, 0.22);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.15rem;
-    line-height: 1;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 2.35rem !important;
+    line-height: 1 !important;
+    overflow: hidden !important;
 }
 
-/* Línea 1: Nombre del producto alineado a la izquierda y pegado al icono */
+/* Columna derecha de 60px de alto: nombre alineado por arriba y cantidad por abajo */
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > div[data-testid="stVerticalBlock"] {
+    height: 60px !important;
+    min-height: 60px !important;
+    max-height: 60px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Línea 1: Nombre del producto alineado por arriba junto al icono */
+div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:first-of-type {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+}
 div[data-testid="stColumn"]:has(.prod-name-marker) div[data-testid="stButton"],
 div[data-testid="stColumn"]:has(.prod-name-marker) button {
-    width: auto !important;
+    width: 100% !important;
     max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 div[data-testid="stColumn"]:has(.prod-name-marker) button {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
+    display: flex !important;
+    align-items: flex-start !important;
     justify-content: flex-start !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    height: 1.5rem !important;
-    min-height: 1.5rem !important;
+    height: 24px !important;
+    min-height: 24px !important;
     color: inherit !important;
     font-weight: 700 !important;
-    font-size: 0.96rem !important;
+    font-size: 0.98rem !important;
+    line-height: 1.2 !important;
     text-align: left !important;
 }
 div[data-testid="stColumn"]:has(.prod-name-marker) button > div,
+div[data-testid="stColumn"]:has(.prod-name-marker) button div[data-testid="stMarkdownContainer"],
 div[data-testid="stColumn"]:has(.prod-name-marker) button p {
     margin: 0 !important;
     padding: 0 !important;
+    line-height: 1.2 !important;
     text-align: left !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
 
 .prod-name-static {
     font-weight: 700;
-    font-size: 0.96rem;
-    line-height: 1.4rem;
+    font-size: 0.98rem;
+    line-height: 1.2;
+    height: 24px;
+    width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     text-align: left;
+    margin: 0;
+    padding: 0;
 }
 
-/* Línea 2: Control unificado [-][ 1 ][+] perfectamente alineado y junto */
+/* Línea 2: Caja unificada [-][ 1 ][+] alineada por abajo con el icono */
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) {
     display: inline-flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: 0 !important;
-    width: 92px !important;
-    max-width: 92px !important;
+    width: 96px !important;
+    min-width: 96px !important;
+    max-width: 96px !important;
     height: 28px !important;
+    min-height: 28px !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div[data-testid="stColumn"] {
     padding: 0 !important;
     margin: 0 !important;
+    height: 28px !important;
     display: flex !important;
     align-items: stretch !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(1) { flex: 0 0 30px !important; width: 30px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(1) { flex: 0 0 32px !important; width: 32px !important; }
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(2) { flex: 0 0 32px !important; width: 32px !important; }
-div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(3) { flex: 0 0 30px !important; width: 30px !important; }
+div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) > div:nth-child(3) { flex: 0 0 32px !important; width: 32px !important; }
 
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stElementContainer"],
@@ -310,14 +381,15 @@ div[data-testid="stHorizontalBlock"]:has(.qty-row-marker) [data-testid="stButton
     gap: 0 !important;
     width: 100% !important;
     height: 28px !important;
+    min-height: 28px !important;
 }
 
 div[data-testid="stColumn"]:has(.qty-minus-marker) button {
     border-radius: 8px 0 0 8px !important;
     padding: 0 !important;
     margin: 0 !important;
-    width: 30px !important;
-    min-width: 30px !important;
+    width: 32px !important;
+    min-width: 32px !important;
     height: 28px !important;
     min-height: 28px !important;
     border: 1px solid rgba(130, 140, 150, 0.35) !important;
@@ -334,8 +406,8 @@ div[data-testid="stColumn"]:has(.qty-plus-marker) button {
     border-radius: 0 8px 8px 0 !important;
     padding: 0 !important;
     margin: 0 !important;
-    width: 30px !important;
-    min-width: 30px !important;
+    width: 32px !important;
+    min-width: 32px !important;
     height: 28px !important;
     min-height: 28px !important;
     border: 1px solid rgba(130, 140, 150, 0.35) !important;
@@ -377,7 +449,7 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #52796F;
-    margin-top: 8px;
+    margin-top: 10px;
     margin-bottom: 4px;
     border-bottom: 1px solid rgba(130, 140, 150, 0.25);
     padding-bottom: 2px;
@@ -439,37 +511,6 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
 
 conn = st.connection("gsheets", type=GSheetsConnection)
 COLS = ["producto", "categoria", "cantidad", "en_carrito", "nombre_lista"]
-
-ICONOS = {
-    "leche": "🥛", "pan": "🥖", "plátano": "🍌", "manzana": "🍎", "naranja": "🍊",
-    "pera": "🍐", "fresa": "🍓", "uva": "🍇", "kiwi": "🥝", "limón": "🍋",
-    "aguacate": "🥑", "tomate": "🍅", "patata": "🥔", "cebolla": "🧅", "ajo": "🧄",
-    "lechuga": "🥬", "zanahoria": "🥕", "pimiento": "🫑", "calabacín": "🥒", "berenjena": "🍆",
-    "pepino": "🥒", "champiñón": "🍄", "brócoli": "🥦", "espinaca": "🥬", "maíz": "🌽",
-    "huevo": "🥚", "aceite": "🫒", "pollo": "🍗", "carne": "🥩", "ternera": "🥩",
-    "cerdo": "🥩", "lomo": "🥩", "solomillo": "🥩", "costilla": "🍖", "hamburguesa": "🍔",
-    "salchicha": "🌭", "jamón": "🥓", "pavo": "🍗", "chorizo": "🥓", "queso": "🧀",
-    "pescado": "🐟", "merluza": "🐟", "salmón": "🍣", "lubina": "🐟", "dorada": "🐟",
-    "langostino": "🦐", "calamar": "🦑", "mejillón": "🦪", "bacalao": "🐟", "atún": "🥫",
-    "sardina": "🥫", "yogur": "🥣", "mantequilla": "🧈", "nata": "🥛", "galleta": "🍪",
-    "magdalena": "🧁", "cereal": "🥣", "arroz": "🍚", "pasta": "🍝", "macarrones": "🍝",
-    "espagueti": "🍝", "lenteja": "🫘", "garbanzo": "🫘", "alubia": "🫘", "aceituna": "🫒",
-    "sal": "🧂", "azúcar": "🍬", "harina": "🌾", "mayonesa": "🫙", "ketchup": "🍅",
-    "café": "☕", "cacao": "🍫", "infusión": "🍵", "mermelada": "🍓", "miel": "🍯",
-    "nuez": "🥜", "almendra": "🥜", "agua": "💧", "zumo": "🧃", "refresco": "🥤",
-    "cola": "🥤", "cerveza": "🍺", "vino": "🍷", "guisante": "🫛", "croqueta": "🥟",
-    "empanadilla": "🥟", "pizza": "🍕", "helado": "🍨", "papel": "🧻", "detergente": "🫧",
-    "suavizante": "🧺", "lavavajillas": "🍽️", "lejía": "🧪", "fregasuelos": "🧹",
-    "basura": "🗑️", "estropajo": "🧽", "servilleta": "🧻", "gel": "🧴", "champú": "🧴",
-    "dientes": "🪥", "desodorante": "🧴", "jabón": "🧼", "crema": "🧴", "pañuelo": "🤧"
-}
-
-def get_ico(p):
-    pl = str(p).lower()
-    for k, v in ICONOS.items():
-        if k in pl:
-            return v
-    return "🛒"
 
 def parse_cant(v):
     try:
@@ -770,20 +811,21 @@ if st.session_state.vista != "Catalogo":
                             save_listas(todas, urgente=False)
                             st.rerun()
                     else:
-                        c_ico, c_info = st.columns([0.2, 0.8])
-                        with c_ico:
-                            st.markdown('<span class="item-row"></span>', unsafe_allow_html=True)
-                            st.markdown(f'<div class="item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
-                        with c_info:
-                            st.markdown('<span class="prod-name-marker"></span>', unsafe_allow_html=True)
-                            if st.button(r["producto"], key=f"et_{idx}"):
-                                modal_edit(idx, r)
-                            render_qty_control(
-                                r["cantidad"],
-                                f"ls_{idx}",
-                                lambda i=idx: mod_cant(i, -1),
-                                lambda i=idx: mod_cant(i, 1)
-                            )
+                        with st.container():
+                            st.markdown('<span class="item-row-box" style="display:none;"></span>', unsafe_allow_html=True)
+                            c_ico, c_info = st.columns([0.2, 0.8])
+                            with c_ico:
+                                st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
+                            with c_info:
+                                st.markdown('<span class="prod-name-marker"></span>', unsafe_allow_html=True)
+                                if st.button(r["producto"], key=f"et_{idx}"):
+                                    modal_edit(idx, r)
+                                render_qty_control(
+                                    r["cantidad"],
+                                    f"ls_{idx}",
+                                    lambda i=idx: mod_cant(i, -1),
+                                    lambda i=idx: mod_cant(i, 1)
+                                )
 
         if not comp.empty:
             st.write("")
@@ -833,23 +875,24 @@ else:
             for idx, r in ic.iterrows():
                 en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
                 ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                c_ico, c_info = st.columns([0.2, 0.8])
-                with c_ico:
-                    st.markdown('<span class="item-row"></span>', unsafe_allow_html=True)
-                    st.markdown(f'<div class="item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
-                with c_info:
-                    st.markdown(f'<div class="prod-name-static">{r["producto"]}</div>', unsafe_allow_html=True)
-                    if ca_num > 0:
-                        idx_l = en_l.index[0]
-                        render_qty_control(
-                            ca_num,
-                            f"cls_{idx}",
-                            lambda i=idx_l: mod_cant(i, -1),
-                            lambda i=idx_l: mod_cant(i, 1)
-                        )
-                    else:
-                        if st.button("+ Añadir", key=f"ca_{idx}"):
-                            add_item(r["producto"], cat, 1, l_act, urgente=False)
-                            st.rerun()
+                with st.container():
+                    st.markdown('<span class="item-row-box" style="display:none;"></span>', unsafe_allow_html=True)
+                    c_ico, c_info = st.columns([0.2, 0.8])
+                    with c_ico:
+                        st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
+                    with c_info:
+                        st.markdown(f'<div class="prod-name-static">{r["producto"]}</div>', unsafe_allow_html=True)
+                        if ca_num > 0:
+                            idx_l = en_l.index[0]
+                            render_qty_control(
+                                ca_num,
+                                f"cls_{idx}",
+                                lambda i=idx_l: mod_cant(i, -1),
+                                lambda i=idx_l: mod_cant(i, 1)
+                            )
+                        else:
+                            if st.button("+ Añadir", key=f"ca_{idx}"):
+                                add_item(r["producto"], cat, 1, l_act, urgente=False)
+                                st.rerun()
 
 sync_pendiente(forzar=False)
