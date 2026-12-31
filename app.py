@@ -1,4 +1,5 @@
 import time
+from html import escape
 import pandas as pd
 import streamlit as st
 from streamlit_gsheets import GSheetsConnection
@@ -591,31 +592,114 @@ COLS = ["producto", "categoria", "cantidad", "en_carrito", "nombre_lista"]
 def parse_cant(v):
     try:
         return max(1, int(float(str(v).strip())))
-    except Exception:
+    except (TypeError, ValueError, OverflowError):
         return 1
 
+
+def parse_bool(v):
+    """Interpreta valores booleanos habituales devueltos por Google Sheets."""
+    if isinstance(v, bool):
+        return v
+    if pd.isna(v):
+        return False
+    if isinstance(v, (int, float)):
+        return bool(v)
+    return str(v).strip().casefold() in {"true", "1", "sí", "si", "yes", "y"}
+
+
+def normalizar_texto(v, defecto=""):
+    if pd.isna(v):
+        return defecto
+    return str(v).strip() or defecto
+
+
 def leer_google():
-    lst = conn.read(worksheet="ListaActual", ttl=0).dropna(how="all")
-    cat = conn.read(worksheet="Catalogo", ttl=0).dropna(how="all")
-    if lst.empty or "producto" not in lst.columns:
+    """Carga hojas y normaliza columnas para tolerar hojas incompletas."""
+    lst = conn.read(worksheet="ListaActual", ttl=0)
+    cat = conn.read(worksheet="Catalogo", ttl=0)
+    if lst is None or lst.empty:
         lst = pd.DataFrame(columns=COLS)
     else:
-        if "nombre_lista" not in lst.columns:
-            lst["nombre_lista"] = "General"
-        lst["nombre_lista"] = lst["nombre_lista"].fillna("General").replace("", "General")
-        lst["en_carrito"] = lst["en_carrito"].astype(bool)
+        lst = lst.dropna(how="all").copy()
+        for col, default in (("producto", ""), ("categoria", "Otros"),
+                             ("cantidad", 1), ("en_carrito", False),
+                             ("nombre_lista", "General")):
+            if col not in lst.columns:
+                lst[col] = default
+        lst["nombre_lista"] = lst["nombre_lista"].apply(lambda x: normalizar_texto(x, "General"))
+        lst["producto"] = lst["producto"].apply(lambda x: normalizar_texto(x))
+        lst["categoria"] = lst["categoria"].apply(lambda x: normalizar_texto(x, "Otros"))
         lst["cantidad"] = lst["cantidad"].apply(parse_cant)
-        lst = lst.groupby(["producto", "categoria", "en_carrito", "nombre_lista"], as_index=False)["cantidad"].sum()[COLS]
-    if cat.empty or "producto" not in cat.columns:
+        lst["en_carrito"] = lst["en_carrito"].apply(parse_bool)
+        # Las filas centinela permiten conservar listas vacías sin crear otra pestaña.
+        nombres_guardados = set(lst.loc[lst["producto"] == "__LISTA_VACIA__", "nombre_lista"].tolist())
+        lst = lst[lst["producto"] != "__LISTA_VACIA__"].copy()
+        lst = lst[lst["producto"] != ""].copy()
+        if not lst.empty:
+            lst = lst.groupby(COLS[:2] + ["en_carrito", "nombre_lista"], as_index=False)["cantidad"].sum()[COLS]
+        else:
+            lst = pd.DataFrame(columns=COLS)
+
+    if cat is None or cat.empty:
         cat = pd.DataFrame(columns=["producto", "categoria", "veces_comprado"])
     else:
-        cat["veces_comprado"] = pd.to_numeric(cat["veces_comprado"], errors="coerce").fillna(1).astype(int)
+        cat = cat.dropna(how="all").copy()
+        for col, default in (("producto", ""), ("categoria", "Otros"), ("veces_comprado", 1)):
+            if col not in cat.columns:
+                cat[col] = default
+        cat["producto"] = cat["producto"].apply(lambda x: normalizar_texto(x))
+        cat["categoria"] = cat["categoria"].apply(lambda x: normalizar_texto(x, "Otros"))
+        cat["veces_comprado"] = pd.to_numeric(cat["veces_comprado"], errors="coerce").fillna(1).clip(lower=0).astype(int)
+        cat = cat[cat["producto"] != ""].copy()
+        cat = cat[["producto", "categoria", "veces_comprado"]]
+
     st.session_state.todas = lst
     st.session_state.cat = cat
     st.session_state.pendiente_listas = False
     st.session_state.pendiente_cat = False
-    nombres = sorted(lst["nombre_lista"].unique().tolist()) or ["General"]
-    st.session_state.listas = sorted(list(set(st.session_state.get("listas", []) + nombres)))
+    nombres = sorted(set(lst["nombre_lista"].tolist()) | locals().get("nombres_guardados", set())) or ["General"]
+    st.session_state.listas = nombres
+
+
+def datos_lista_para_guardar(df):
+    """Incluye filas técnicas para que las listas sin productos sobrevivan."""
+    resultado = df.reindex(columns=COLS).copy()
+    nombres = st.session_state.get("listas", ["General"])
+    existentes = set(resultado["nombre_lista"].dropna().astype(str)) if not resultado.empty else set()
+    vacias = [n for n in nombres if n not in existentes]
+    if vacias:
+        sentinelas = pd.DataFrame([
+            {"producto": "__LISTA_VACIA__", "categoria": "", "cantidad": 1,
+             "en_carrito": False, "nombre_lista": nombre}
+            for nombre in vacias
+        ])
+        resultado = pd.concat([resultado, sentinelas], ignore_index=True)
+    return resultado.reindex(columns=COLS)
+
+
+def sync_pendiente(forzar=False):
+    """Guarda cada hoja pendiente de forma independiente; no pierde el segundo guardado."""
+    if st.session_state.get("pendiente_listas"):
+        conn.update(worksheet="ListaActual", data=datos_lista_para_guardar(st.session_state.todas))
+        st.session_state.pendiente_listas = False
+    if st.session_state.get("pendiente_cat"):
+        conn.update(worksheet="Catalogo", data=st.session_state.cat.reindex(
+            columns=["producto", "categoria", "veces_comprado"]
+        ))
+        st.session_state.pendiente_cat = False
+    st.session_state.ultimo_guardado = time.time()
+
+
+def save_listas(df, urgente=False):
+    st.session_state.todas = df.reindex(columns=COLS).copy()
+    st.session_state.pendiente_listas = True
+    sync_pendiente(forzar=True)
+
+
+def save_cat(df, urgente=False):
+    st.session_state.cat = df.reindex(columns=["producto", "categoria", "veces_comprado"]).copy()
+    st.session_state.pendiente_cat = True
+    sync_pendiente(forzar=True)
 
 if "todas" not in st.session_state:
     leer_google()
@@ -631,30 +715,8 @@ if st.session_state.lista_activa not in st.session_state.listas:
 if "siguiente_lista" in st.session_state:
     st.session_state.lista_activa = st.session_state.pop("siguiente_lista")
 
-def sync_pendiente(forzar=False):
-    ahora = time.time()
-    ultimo = st.session_state.get("ultimo_guardado", 0)
-    if st.session_state.get("pendiente_listas") and (forzar or (ahora - ultimo > 5)):
-        conn.update(worksheet="ListaActual", data=st.session_state.todas)
-        st.session_state.pendiente_listas = False
-        st.session_state.ultimo_guardado = ahora
-    if st.session_state.get("pendiente_cat") and (forzar or (ahora - ultimo > 5)):
-        conn.update(worksheet="Catalogo", data=st.session_state.cat)
-        st.session_state.pendiente_cat = False
-        st.session_state.ultimo_guardado = ahora
-
-def save_listas(df, urgente=False):
-    st.session_state.todas = df
-    st.session_state.pendiente_listas = True
-    sync_pendiente(forzar=urgente)
-
-def save_cat(df, urgente=False):
-    st.session_state.cat = df
-    st.session_state.pendiente_cat = True
-    sync_pendiente(forzar=urgente)
-
 def add_item(prod, cat, cant, l_act, urgente=False):
-    pf, cf, cn = prod.strip().capitalize(), cat.strip().capitalize(), parse_cant(cant)
+    pf, cf, cn = prod.strip(), cat.strip(), parse_cant(cant)
     df = st.session_state.todas.copy()
     m = (df["nombre_lista"] == l_act) & (df["producto"].str.lower() == pf.lower())
     if m.any():
@@ -711,9 +773,25 @@ def modal_edit(idx, row):
     nn = st.text_input("Producto:", value=row["producto"])
     nc = st.text_input("Categoría:", value=row["categoria"])
     b1, b2 = st.columns(2)
-    if b1.button("Guardar", type="primary", width="stretch"):
-        todas.at[idx, "producto"], todas.at[idx, "categoria"] = nn.strip().capitalize(), nc.strip().capitalize()
+    if b1.button("Guardar", type="primary", width="stretch") and nn.strip() and nc.strip():
+        producto_anterior = str(row["producto"]).strip()
+        producto_nuevo = nn.strip()
+        categoria_nueva = nc.strip()
+        todas.at[idx, "producto"] = producto_nuevo
+        todas.at[idx, "categoria"] = categoria_nueva
         save_listas(todas, urgente=True)
+
+        # Mantiene el catálogo coherente cuando se renombra o recategoriza un producto.
+        catalogo = st.session_state.cat.copy()
+        mask_anterior = catalogo["producto"].str.casefold() == producto_anterior.casefold()
+        mask_nuevo = catalogo["producto"].str.casefold() == producto_nuevo.casefold()
+        if mask_anterior.any():
+            if mask_nuevo.any() and producto_anterior.casefold() != producto_nuevo.casefold():
+                catalogo = catalogo[~mask_anterior].copy()
+            else:
+                catalogo.loc[mask_anterior, "producto"] = producto_nuevo
+                catalogo.loc[mask_anterior, "categoria"] = categoria_nueva
+            save_cat(catalogo, urgente=True)
         st.rerun()
     if b2.button("Eliminar", width="stretch"):
         save_listas(todas.drop(index=idx).reset_index(drop=True), urgente=True)
@@ -769,21 +847,25 @@ with col_t_gest:
         st.divider()
         nn = st.text_input("Nueva lista:", placeholder="Ej. Mercadona", key="pop_nn")
         if st.button("Crear lista", type="primary", width="stretch", key="pop_btn_crear") and nn.strip():
-            nl = nn.strip().capitalize()
+            nl = nn.strip()
             st.session_state.listas = sorted(list(set(st.session_state.listas + [nl])))
             st.session_state.siguiente_lista = nl
+            st.session_state.pendiente_listas = True
+            sync_pendiente(forzar=True)
             st.rerun()
 
         st.divider()
         nc = st.text_input("Duplicar actual como:", value=f"{l_act} (Copia)", key="pop_nc")
         if st.button("Duplicar lista", width="stretch", key="pop_btn_dup") and nc.strip():
-            dl = nc.strip().capitalize()
+            dl = nc.strip()
             orig = todas[todas["nombre_lista"] == l_act].copy()
             if not orig.empty:
                 orig["nombre_lista"], orig["en_carrito"] = dl, False
                 save_listas(pd.concat([todas[todas["nombre_lista"] != dl], orig], ignore_index=True), urgente=True)
             st.session_state.listas = sorted(list(set(st.session_state.listas + [dl])))
             st.session_state.siguiente_lista = dl
+            st.session_state.pendiente_listas = True
+            sync_pendiente(forzar=True)
             st.rerun()
 
         st.divider()
@@ -807,6 +889,8 @@ with col_t_gest:
                 save_listas(todas[todas["nombre_lista"] != l_act].reset_index(drop=True), urgente=True)
                 st.session_state.listas.remove(l_act)
                 st.session_state.siguiente_lista = st.session_state.listas[0]
+                st.session_state.pendiente_listas = True
+                sync_pendiente(forzar=True)
                 st.rerun()
 
         st.divider()
@@ -855,7 +939,7 @@ if st.session_state.vista != "Catalogo":
         st.info("Lista vacía. Pulsa + Añadir productos arriba.")
     else:
         for cat in sorted(pend["categoria"].unique()):
-            st.markdown(f'<div class="cat-header">{cat}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="cat-header">{escape(str(cat))}</div>', unsafe_allow_html=True)
             ic = pend[pend["categoria"] == cat].sort_values(by="producto")
             if es_iconos:
                 rows_list = list(ic.iterrows())
@@ -866,7 +950,7 @@ if st.session_state.vista != "Catalogo":
                             idx, r = rows_list[start + offset]
                             with cols[offset]:
                                 st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
-                                st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
+                                st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{escape(str(r["producto"]))}</div></div>', unsafe_allow_html=True)
                                 if st.session_state.comprando:
                                     if st.button(f"Coger ({r['cantidad']})", key=f"c_{idx}", width="stretch"):
                                         todas.at[idx, "en_carrito"] = True
@@ -882,7 +966,7 @@ if st.session_state.vista != "Catalogo":
             else:
                 for idx, r in ic.iterrows():
                     if st.session_state.comprando:
-                        if st.checkbox(f"{get_ico(r['producto'])} **{r['producto']}** ({r['cantidad']})", key=f"k_{idx}"):
+                        if st.checkbox(f"{get_ico(r['producto'])} **{r['producto']}** ({r['cantidad']})", key=f"k_{l_act}_{idx}"):
                             todas.at[idx, "en_carrito"] = True
                             save_listas(todas, urgente=False)
                             st.rerun()
@@ -905,7 +989,7 @@ if st.session_state.vista != "Catalogo":
             st.write("")
             with st.expander(f"En el carrito ({len(comp)})", expanded=st.session_state.comprando):
                 for idx, r in comp.iterrows():
-                    if not st.checkbox(f"{get_ico(r['producto'])} ~~{r['producto']} ({r['cantidad']})~~", value=True, key=f"u_{idx}"):
+                    if not st.checkbox(f"{get_ico(r['producto'])} ~~{r['producto']} ({r['cantidad']})~~", value=True, key=f"u_{l_act}_{idx}"):
                         todas.at[idx, "en_carrito"] = False
                         save_listas(todas, urgente=False)
                         st.rerun()
@@ -917,9 +1001,9 @@ if st.session_state.vista != "Catalogo":
 # VISTA 2: CATÁLOGO
 # ==========================================
 else:
-    st.markdown(f'<div class="carrito-badge">Añadiendo a: <b>{l_act}</b></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="carrito-badge">Añadiendo a: <b>{escape(str(l_act))}</b></div>', unsafe_allow_html=True)
     for cat in sorted(cat_df["categoria"].unique()):
-        st.markdown(f'<div class="cat-header">{cat}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="cat-header">{escape(str(cat))}</div>', unsafe_allow_html=True)
         ic = cat_df[cat_df["categoria"] == cat].sort_values(by=["veces_comprado", "producto"], ascending=[False, True])
         if es_iconos:
             rows_list = list(ic.iterrows())
@@ -932,7 +1016,7 @@ else:
                         ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
                         with cols[offset]:
                             st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
-                            st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
+                            st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{escape(str(r["producto"]))}</div></div>', unsafe_allow_html=True)
                             if ca_num > 0:
                                 idx_l = en_l.index[0]
                                 render_qty_control(
@@ -953,7 +1037,7 @@ else:
                 with c_ico:
                     st.markdown(f'<div class="item-row item-icon-60">{get_ico(r["producto"])}</div>', unsafe_allow_html=True)
                 with c_body:
-                    st.markdown(f'<div class="prod-name-static">{r["producto"]}</div>', unsafe_allow_html=True)
+                    st.markdown(f'<div class="prod-name-static">{escape(str(r["producto"]))}</div>', unsafe_allow_html=True)
                     if ca_num > 0:
                         idx_l = en_l.index[0]
                         render_qty_control(
