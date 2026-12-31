@@ -9,12 +9,14 @@ st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
 html, body, [class*="css"] { font-family: 'Quicksand', sans-serif; }
 
-/* Ocultar menú lateral y elementos de Streamlit */
+/* Ocultar menú lateral, cabecera y elementos de Streamlit */
 [data-testid="stSidebar"], [data-testid="collapsedControl"] { display: none !important; }
 #MainMenu { visibility: hidden !important; }
 .stAppDeployButton { display: none !important; }
 footer { visibility: hidden !important; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
+header[data-testid="stHeader"] { display: none !important; }
+.block-container { padding-top: 0.75rem !important; padding-bottom: 1.5rem !important; }
 
 /* FORZAR FILAS HORIZONTALES EN MÓVIL (evitar apilado de st.columns en pantallas < 640px) */
 div[data-testid="stHorizontalBlock"] {
@@ -28,17 +30,64 @@ div[data-testid="stHorizontalBlock"] {
 div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
     width: auto !important;
     min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
 }
 
-/* Proporciones por clase marcadora para evitar apilamiento en móvil */
-div[data-testid="stHorizontalBlock"]:has(.nav-row) > div:nth-child(1) { flex: 2.2 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.nav-row) > div:nth-child(2) { flex: 2 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.nav-row) > div:nth-child(3) { flex: 0 0 42px !important; }
+/* Barra superior limpia: [Lista activa] [Catálogo] [Gestionar listas ▾] [⊞] */
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
+    border-bottom: 1px solid #E9ECEF;
+    padding-bottom: 0.35rem;
+    margin-bottom: 0.55rem;
+    gap: 0.2rem !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(1) { flex: 1.4 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(2) { flex: 1.15 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(3) { flex: 1.65 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) { flex: 0 0 34px !important; }
 
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) { flex: 1.15 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) { flex: 1.25 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(3) { flex: 1.4 1 0% !important; }
+/* Quitar cajas alrededor de los elementos de la barra superior */
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button,
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0.15rem 0.25rem !important;
+    height: 2rem !important;
+    min-height: 2rem !important;
+    font-size: 0.88rem !important;
+    color: #6C757D !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
 
+/* Estilo pestaña activa sin caja (solo texto marcado y subrayado inferior) */
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stColumn"]:has(.tab-active-marker) button {
+    color: #1B4332 !important;
+    font-weight: 700 !important;
+    border-bottom: 2.5px solid #2D6A4F !important;
+}
+
+/* Estilo Gestionar listas y botón vista sin caja */
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
+    color: #2D6A4F !important;
+    font-weight: 600 !important;
+    font-size: 0.82rem !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) button {
+    font-size: 1.15rem !important;
+    color: #1B4332 !important;
+    padding: 0 !important;
+}
+
+/* Fila de acciones: Añadir | Comprando */
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) { flex: 1 1 0% !important; }
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) { flex: 1 1 0% !important; }
+
+/* Filas de productos */
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(1) { flex: 1 1 auto !important; overflow: hidden !important; }
 div[data-testid="stHorizontalBlock"]:has(.item-row) > div:nth-child(2) { flex: 0 0 92px !important; }
 
@@ -56,34 +105,25 @@ div[data-testid="stHorizontalBlock"]:has(.grid-row) > div {
     flex: 1 1 50% !important;
 }
 
-.titulo-app {
-    font-family: 'Quicksand', sans-serif;
-    font-weight: 700;
-    font-size: 1.85rem;
-    color: #1B4332;
-    margin-bottom: 6px;
-    line-height: 1.15;
-}
-
 .cat-header {
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #6C757D;
-    margin-top: 14px;
+    margin-top: 12px;
     margin-bottom: 6px;
     border-bottom: 1px solid #E9ECEF;
     padding-bottom: 2px;
 }
 
 /* Botones generales tipo píldora compacta */
-.stButton > button, div[data-testid="stPopover"] > button {
+.stButton > button {
     border-radius: 999px !important;
-    padding: 0.15rem 0.5rem !important;
+    padding: 0.15rem 0.6rem !important;
     min-height: 2rem !important;
     height: 2rem !important;
-    font-size: 0.8rem !important;
+    font-size: 0.82rem !important;
     font-weight: 600 !important;
     line-height: 1 !important;
     white-space: nowrap !important;
@@ -96,13 +136,14 @@ div[data-testid="stColumn"]:has(.btn-add-marker) button {
     background: transparent !important;
     border: 1px solid #D8F3DC !important;
     box-shadow: none !important;
-    padding-left: 0.3rem !important;
-    padding-right: 0.55rem !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.6rem !important;
     color: #1B4332 !important;
-    font-size: 0.82rem !important;
+    font-size: 0.84rem !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 5px !important;
+    justify-content: center !important;
+    gap: 6px !important;
 }
 div[data-testid="stColumn"]:has(.btn-add-marker) button::before {
     content: "+";
@@ -380,36 +421,89 @@ def render_qty_control(cant_val, key_prefix, on_minus, on_plus):
 todas, cat_df = st.session_state.todas, st.session_state.cat
 l_act = st.session_state.lista_activa
 
-# 1. TÍTULO
-st.markdown('<div class="titulo-app">Lista de la compra</div>', unsafe_allow_html=True)
+# BARRA SUPERIOR ÚNICA: [Lista activa] | [Catálogo] | [Gestionar listas ▾] | [⊞]
+col_t_lista, col_t_cat, col_t_gest, col_t_view = st.columns([1.4, 1.15, 1.65, 0.5])
 
-# 2. PESTAÑAS + ICONO VISTA EN LA MISMA LÍNEA
-col_nav_l, col_nav_c, col_nav_v = st.columns([2.2, 2, 0.7])
-with col_nav_l:
-    st.markdown('<span class="nav-row"></span>', unsafe_allow_html=True)
-    if st.button(
-        l_act,
-        type="primary" if st.session_state.vista != "Catalogo" else "secondary",
-        width="stretch",
-        key="tab_btn_lista"
-    ):
+with col_t_lista:
+    marca_l = "top-bar-marker tab-active-marker" if st.session_state.vista != "Catalogo" else "top-bar-marker"
+    st.markdown(f'<span class="{marca_l}"></span>', unsafe_allow_html=True)
+    if st.button(l_act, width="stretch", key="tab_btn_lista"):
         st.session_state.vista = "Lista"
         st.rerun()
 
-with col_nav_c:
-    if st.button(
-        "Catálogo",
-        type="primary" if st.session_state.vista == "Catalogo" else "secondary",
-        width="stretch",
-        key="tab_btn_cat"
-    ):
+with col_t_cat:
+    if st.session_state.vista == "Catalogo":
+        st.markdown('<span class="tab-active-marker"></span>', unsafe_allow_html=True)
+    if st.button("Catálogo", width="stretch", key="tab_btn_cat"):
         st.session_state.vista = "Catalogo"
         st.rerun()
+
+with col_t_gest:
+    with st.popover("Gestionar listas", width="stretch"):
+        sel_l = st.selectbox(
+            "Cambiar lista activa:",
+            st.session_state.listas,
+            index=st.session_state.listas.index(l_act),
+            key="pop_sel_lista"
+        )
+        if sel_l != l_act:
+            st.session_state.siguiente_lista = sel_l
+            st.rerun()
+
+        st.divider()
+        nn = st.text_input("Nueva lista:", placeholder="Ej. Mercadona", key="pop_nn")
+        if st.button("Crear lista", type="primary", width="stretch", key="pop_btn_crear") and nn.strip():
+            nl = nn.strip().capitalize()
+            st.session_state.listas = sorted(list(set(st.session_state.listas + [nl])))
+            st.session_state.siguiente_lista = nl
+            st.rerun()
+
+        st.divider()
+        nc = st.text_input("Duplicar actual como:", value=f"{l_act} (Copia)", key="pop_nc")
+        if st.button("Duplicar lista", width="stretch", key="pop_btn_dup") and nc.strip():
+            dl = nc.strip().capitalize()
+            orig = todas[todas["nombre_lista"] == l_act].copy()
+            if not orig.empty:
+                orig["nombre_lista"], orig["en_carrito"] = dl, False
+                save_listas(pd.concat([todas[todas["nombre_lista"] != dl], orig], ignore_index=True), urgente=True)
+            st.session_state.listas = sorted(list(set(st.session_state.listas + [dl])))
+            st.session_state.siguiente_lista = dl
+            st.rerun()
+
+        st.divider()
+        if st.button("Cargar Top 15 habituales", width="stretch", key="pop_top15") and not cat_df.empty:
+            top = cat_df.sort_values(by=["veces_comprado", "producto"], ascending=[False, True]).head(15)
+            df_tmp = st.session_state.todas.copy()
+            for _, r in top.iterrows():
+                pf, cf = r["producto"], r["categoria"]
+                m = (df_tmp["nombre_lista"] == l_act) & (df_tmp["producto"].str.lower() == pf.lower())
+                if not m.any():
+                    df_tmp = pd.concat([df_tmp, pd.DataFrame([{"producto": pf, "categoria": cf, "cantidad": 1, "en_carrito": False, "nombre_lista": l_act}])], ignore_index=True)
+            save_listas(df_tmp, urgente=True)
+            st.rerun()
+
+        if st.button(f"Vaciar '{l_act}'", width="stretch", key="pop_vaciar"):
+            save_listas(todas[todas["nombre_lista"] != l_act].reset_index(drop=True), urgente=True)
+            st.rerun()
+
+        if len(st.session_state.listas) > 1:
+            if st.button(f"Eliminar '{l_act}'", width="stretch", key="pop_elim"):
+                save_listas(todas[todas["nombre_lista"] != l_act].reset_index(drop=True), urgente=True)
+                st.session_state.listas.remove(l_act)
+                st.session_state.siguiente_lista = st.session_state.listas[0]
+                st.rerun()
+
+        st.divider()
+        if st.button("Sincronizar Drive", width="stretch", key="pop_sync"):
+            sync_pendiente(forzar=True)
+            leer_google()
+            st.toast("Sincronizado con Drive")
+            st.rerun()
 
 es_iconos = st.session_state.get("modo_iconos", False)
 icono_toggle = "☰" if es_iconos else "⊞"
 ayuda_toggle = "Vista lista" if es_iconos else "Vista iconos"
-with col_nav_v:
+with col_t_view:
     if st.button(icono_toggle, help=ayuda_toggle, width="stretch", key="btn_toggle_view"):
         st.session_state.modo_iconos = not es_iconos
         st.rerun()
@@ -422,8 +516,7 @@ comp = ldf[ldf["en_carrito"]] if not ldf.empty else pd.DataFrame()
 # VISTA 1: LISTA ACTUAL
 # ==========================================
 if st.session_state.vista != "Catalogo":
-    # 3. BOTONES EN UNA LÍNEA: Añadir | Comprando | Editar listas
-    b_add, b_comp, b_edit_lists = st.columns([1.15, 1.25, 1.4])
+    b_add, b_comp = st.columns([1, 1])
     with b_add:
         st.markdown('<span class="act-row btn-add-marker"></span>', unsafe_allow_html=True)
         if st.button("Añadir", key="b_add_top", width="stretch"):
@@ -438,68 +531,6 @@ if st.session_state.vista != "Catalogo":
         ):
             st.session_state.comprando = not st.session_state.comprando
             st.rerun()
-
-    with b_edit_lists:
-        with st.popover("Editar listas", width="stretch"):
-            sel_l = st.selectbox(
-                "Cambiar lista activa:",
-                st.session_state.listas,
-                index=st.session_state.listas.index(l_act),
-                key="pop_sel_lista"
-            )
-            if sel_l != l_act:
-                st.session_state.siguiente_lista = sel_l
-                st.rerun()
-
-            st.divider()
-            nn = st.text_input("Nueva lista:", placeholder="Ej. Mercadona", key="pop_nn")
-            if st.button("Crear lista", type="primary", width="stretch", key="pop_btn_crear") and nn.strip():
-                nl = nn.strip().capitalize()
-                st.session_state.listas = sorted(list(set(st.session_state.listas + [nl])))
-                st.session_state.siguiente_lista = nl
-                st.rerun()
-
-            st.divider()
-            nc = st.text_input("Duplicar actual como:", value=f"{l_act} (Copia)", key="pop_nc")
-            if st.button("Duplicar lista", width="stretch", key="pop_btn_dup") and nc.strip():
-                dl = nc.strip().capitalize()
-                orig = todas[todas["nombre_lista"] == l_act].copy()
-                if not orig.empty:
-                    orig["nombre_lista"], orig["en_carrito"] = dl, False
-                    save_listas(pd.concat([todas[todas["nombre_lista"] != dl], orig], ignore_index=True), urgente=True)
-                st.session_state.listas = sorted(list(set(st.session_state.listas + [dl])))
-                st.session_state.siguiente_lista = dl
-                st.rerun()
-
-            st.divider()
-            if st.button("Cargar Top 15 habituales", width="stretch", key="pop_top15") and not cat_df.empty:
-                top = cat_df.sort_values(by=["veces_comprado", "producto"], ascending=[False, True]).head(15)
-                df_tmp = st.session_state.todas.copy()
-                for _, r in top.iterrows():
-                    pf, cf = r["producto"], r["categoria"]
-                    m = (df_tmp["nombre_lista"] == l_act) & (df_tmp["producto"].str.lower() == pf.lower())
-                    if not m.any():
-                        df_tmp = pd.concat([df_tmp, pd.DataFrame([{"producto": pf, "categoria": cf, "cantidad": 1, "en_carrito": False, "nombre_lista": l_act}])], ignore_index=True)
-                save_listas(df_tmp, urgente=True)
-                st.rerun()
-
-            if st.button(f"Vaciar '{l_act}'", width="stretch", key="pop_vaciar"):
-                save_listas(todas[todas["nombre_lista"] != l_act].reset_index(drop=True), urgente=True)
-                st.rerun()
-
-            if len(st.session_state.listas) > 1:
-                if st.button(f"Eliminar '{l_act}'", width="stretch", key="pop_elim"):
-                    save_listas(todas[todas["nombre_lista"] != l_act].reset_index(drop=True), urgente=True)
-                    st.session_state.listas.remove(l_act)
-                    st.session_state.siguiente_lista = st.session_state.listas[0]
-                    st.rerun()
-
-            st.divider()
-            if st.button("Sincronizar Drive", width="stretch", key="pop_sync"):
-                sync_pendiente(forzar=True)
-                leer_google()
-                st.toast("Sincronizado con Drive")
-                st.rerun()
 
     estado_sync = " · Guardando..." if st.session_state.get("pendiente_listas") else ""
     st.markdown(f'<div class="carrito-badge">En carrito: {len(comp)} / {len(ldf)}{estado_sync}</div>', unsafe_allow_html=True)
