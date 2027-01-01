@@ -40,7 +40,7 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
-    align-items: flex-end !important;
+    align-items: center !important;
     width: 100% !important;
     border-bottom: 1px solid rgba(130, 140, 150, 0.35);
     padding-bottom: 0 !important;
@@ -58,10 +58,28 @@ div[data-testid="stElementContainer"]:has(.flat-item-marker) {
     display: none !important;
 }
 
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(1) { flex: 1.35 1 0% !important; min-width: 0 !important; }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(2) { flex: 1.15 1 0% !important; min-width: 0 !important; }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(3) { flex: 1.65 1 0% !important; min-width: 0 !important; }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) { flex: 0 0 46px !important; min-width: 46px !important; }
+
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) [data-testid="stPopover"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
 
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button,
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
@@ -76,6 +94,7 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPop
     min-height: 2.25rem !important;
     font-size: 0.88rem !important;
     font-weight: 600 !important;
+    line-height: 1 !important;
     color: var(--text-color, inherit) !important;
     opacity: 0.72;
     display: flex !important;
@@ -84,12 +103,22 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPop
     white-space: nowrap !important;
 }
 
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button > div,
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button div[data-testid="stMarkdownContainer"],
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) button p,
-div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button p {
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button > div,
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button p,
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button span,
+div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button svg {
     margin: 0 !important;
     padding: 0 !important;
+    min-height: 0 !important;
     color: var(--text-color, inherit) !important;
-    line-height: 1.2 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    vertical-align: middle !important;
 }
 
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stColumn"]:has(.tab-active-marker) button {
@@ -101,6 +130,7 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stCol
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPopover"] > button {
     opacity: 0.88 !important;
     font-size: 0.82rem !important;
+    gap: 2px !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) button {
     opacity: 1 !important;
@@ -131,6 +161,8 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) {
     grid-column: 1 / 2 !important;
     min-width: 0 !important;
     width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
@@ -141,16 +173,33 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) {
     min-width: 0 !important;
     width: max-content !important;
     max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-end !important;
 }
 
-/* Anular width: 100% de los wrappers internos dentro de act-row */
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stVerticalBlock"],
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stElementContainer"],
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stLayoutWrapper"],
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stButton"] {
+/* Anular width: 100% y alinear a la izquierda en la columna 1 */
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) [data-testid="stLayoutWrapper"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) [data-testid="stButton"] {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    align-self: flex-start !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) [data-testid="stLayoutWrapper"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) [data-testid="stButton"] {
     width: auto !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -158,9 +207,10 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stButton"
     padding: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: flex-end !important;
 }
 
-/* Botón + Añadir productos: texto pegado al círculo verde */
+/* Botón + Añadir productos: alineado a la izquierda y texto pegado al círculo verde */
 div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button {
     background: transparent !important;
     border: none !important;
@@ -177,6 +227,7 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
+    text-align: left !important;
     gap: 5px !important;
     white-space: nowrap !important;
 }
@@ -206,6 +257,7 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button p {
     width: auto !important;
     min-width: 0 !important;
     flex: 0 0 auto !important;
+    text-align: left !important;
     white-space: nowrap !important;
 }
 
