@@ -860,3 +860,81 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button {
 .grid-qty-marker {
     display: none !important;
 }
+/* Corrección del selector de cantidades en modo cuadrícula.
+   Añadir AL FINAL de style.css. El marcador debe estar dentro de la
+   columna central de la fila de tres columnas:
+   <span class="grid-qty-marker"></span>
+*/
+
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    width: 90px !important;
+    min-width: 90px !important;
+    max-width: 90px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker)
+> div[data-testid="column"] {
+    box-sizing: border-box !important;
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker)
+> div[data-testid="column"] > div {
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker)
+button {
+    box-sizing: border-box !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+}
+
+.grid-qty-box {
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap !important;
+}
+
+.grid-qty-marker {
+    display: none !important;
+}
