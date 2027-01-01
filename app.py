@@ -2,6 +2,9 @@ import streamlit as st
 import json
 import os
 import re
+import html
+
+from iconos import get_ico, EMOJIS_SUGERIDOS
 
 st.set_page_config(page_title="Mi Compra", page_icon="🛒", layout="wide", initial_sidebar_state="collapsed")
 
@@ -42,32 +45,6 @@ CATALOGO_INICIAL = {
     "Papel higiénico": {"icon": "🧻", "cat": "Limpieza y Hogar"},
     "Detergente": {"icon": "🧼", "cat": "Limpieza y Hogar"},
 }
-
-EMOJIS_SUGERIDOS = [
-    "🍎", "🍌", "🍊", "🍋", "🍓", "🍇", "🍉", "🥑", "🍅", "🥕", "🥔", "🧅", "🥦", "🥬",
-    "🍗", "🥩", "🥓", "🐟", "🦐", "🥚", "🥛", "🧀", "🧈", "🥖", "🥐", "🍞", "🍪", "🍫",
-    "☕", "🍚", "🍝", "🥫", "🫒", "🧂", "💧", "🧃", "🥤", "🍷", "🍺", "🧻", "🧼", "🧽",
-    "🧹", "🧴", "🪥", "🐾", "🛒", "📦"
-]
-
-def guess_emoji(name):
-    n = name.lower()
-    mapping = {
-        "manzana": "🍎", "plátano": "🍌", "platano": "🍌", "naranja": "🍊", "limón": "🍋", "limon": "🍋",
-        "fresa": "🍓", "uva": "🍇", "sandía": "🍉", "sandia": "🍉", "aguacate": "🥑", "tomate": "🍅",
-        "zanahoria": "🥕", "patata": "🥔", "cebolla": "🧅", "brócoli": "🥦", "brocoli": "🥦", "lechuga": "🥬",
-        "pollo": "🍗", "carne": "🥩", "jamón": "🥓", "jamon": "🥓", "pescado": "🐟", "salmón": "🐟", "salmon": "🐟",
-        "gamba": "🦐", "huevo": "🥚", "leche": "🥛", "queso": "🧀", "mantequilla": "🧈", "pan": "🥖",
-        "croissant": "🥐", "galleta": "🍪", "chocolate": "🍫", "café": "☕", "cafe": "☕", "arroz": "🍚",
-        "pasta": "🍝", "macarron": "🍝", "espagueti": "🍝", "aceite": "🫒", "sal": "🧂", "agua": "💧",
-        "zumo": "🧃", "refresco": "🥤", "vino": "🍷", "cerveza": "🍺", "papel": "🧻", "jabón": "🧼", "jabon": "🧼",
-        "detergente": "🧼", "esponja": "🧽", "escoba": "🧹", "champú": "🧴", "champu": "🧴", "gel": "🧴",
-        "cepillo": "🪥", "perro": "🐾", "gato": "🐾"
-    }
-    for k, v in mapping.items():
-        if k in n:
-            return v
-    return "🛒"
 
 def load_data():
     if os.path.exists(DATA_FILE):
@@ -120,7 +97,7 @@ if active_list_name not in data["lists"]:
 active_items = data["lists"][active_list_name]
 catalog = data["catalog"]
 
-# --- BARRA SUPERIOR ---
+# --- INTERFAZ: barra superior y navegación ---
 c_tab1, c_tab2, c_edit, c_menu = st.columns([1.35, 1.15, 1.65, 0.55], vertical_alignment="center")
 
 with c_tab1:
@@ -228,7 +205,7 @@ else:
     with c_act2:
         st.empty()
 
-# --- PANEL AÑADIR PRODUCTO ---
+# --- FORMULARIO: alta de productos ---
 if st.session_state.show_add_panel:
     with st.container(border=True):
         c_in1, c_in2 = st.columns([2, 1])
@@ -250,7 +227,7 @@ if st.session_state.show_add_panel:
                         break
             cat_sel = st.selectbox("Categoría", CATEGORIAS, index=CATEGORIAS.index(default_cat), key="add_prod_cat", label_visibility="collapsed")
         with c_ico:
-            suggested = guess_emoji(prod_input) if prod_input.strip() else "🛒"
+            suggested = get_ico(prod_input) if prod_input.strip() else "🛒"
             if prod_input.strip():
                 for cname, cinfo in catalog.items():
                     if cname.lower() == prod_input.strip().lower():
@@ -292,11 +269,12 @@ if st.session_state.show_add_panel:
 def slugify(text):
     return re.sub(r'[^a-zA-Z0-9]', '_', text)
 
+# --- VISTA LISTA: filas de productos ---
 def render_product_list_mode(items_dict, is_catalog=False):
     for name, info in items_dict.items():
         skey = slugify(name)
         meta = catalog.get(name, {"icon": "🛒", "cat": "Otros"})
-        icon = meta["icon"]
+        icon = html.escape(str(meta.get("icon", get_ico(name))))
         checked = info.get("checked", False) if not is_catalog else False
         qty = info.get("qty", 1) if not is_catalog else active_items.get(name, {}).get("qty", 0)
 
@@ -313,7 +291,7 @@ def render_product_list_mode(items_dict, is_catalog=False):
                     save_data()
                     st.rerun()
             else:
-                st.markdown(f'<div class="flat-name-static">{name}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="flat-name-static">{html.escape(str(name))}</div>', unsafe_allow_html=True)
 
         with c3:
             if st.button("−", key=f"dec_{'cat' if is_catalog else 'lst'}_{skey}"):
@@ -348,6 +326,7 @@ def render_product_list_mode(items_dict, is_catalog=False):
                 save_data()
                 st.rerun()
 
+# --- VISTA CUADRÍCULA: tarjetas y selector 90 x 24 px ---
 def render_product_grid_mode(items_dict, is_catalog=False):
     names = list(items_dict.keys())
     if not names:
@@ -362,17 +341,17 @@ def render_product_grid_mode(items_dict, is_catalog=False):
             skey = slugify(name)
             info = items_dict[name]
             meta = catalog.get(name, {"icon": "🛒", "cat": "Otros"})
-            icon = meta["icon"]
+            icon = html.escape(str(meta.get("icon", get_ico(name))))
             checked = info.get("checked", False) if not is_catalog else False
             qty = info.get("qty", 1) if not is_catalog else active_items.get(name, {}).get("qty", 0)
             card_class = "icon-card checked" if checked else "icon-card"
 
             with cols[idx]:
-                with st.container(border=True, width=106, height=166):
+                with st.container(border=True):
                     st.markdown(
                         f'<div class="{card_class}">'
                         f'<div class="icon-card-emoji">{icon}</div>'
-                        f'<div class="icon-card-title">{name}</div>'
+                        f'<div class="icon-card-title">{html.escape(str(name))}</div>'
                         f'</div>',
                         unsafe_allow_html=True
                     )
@@ -402,7 +381,7 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                                     save_data()
                                     st.rerun()
                         with qc2:
-                            st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
+                            st.markdown(f'<span class="grid-qty-marker"></span><div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
                         with qc3:
                             if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
                                 if is_catalog:
@@ -415,6 +394,7 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                                 save_data()
                                 st.rerun()
 
+# --- DISTRIBUCIÓN: categorías y modo de visualización ---
 def render_items(items_dict, is_catalog=False):
     if not items_dict:
         st.info("No hay productos aquí todavía.")
@@ -441,7 +421,7 @@ def render_items(items_dict, is_catalog=False):
         else:
             render_product_grid_mode(items_dict, is_catalog=is_catalog)
 
-# --- RENDERIZADO PRINCIPAL ---
+# --- PANTALLA PRINCIPAL ---
 if st.session_state.vista == "lista":
     pendientes = {k: v for k, v in active_items.items() if not v.get("checked")}
     comprados = {k: v for k, v in active_items.items() if v.get("checked")}

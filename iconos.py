@@ -28,3 +28,7 @@ def get_ico(producto: str) -> str:
         if clave in pl:
             return icono
     return "🛒"
+
+
+# Emojis disponibles en el selector de productos.
+EMOJIS_SUGERIDOS = ['🍎', '🍌', '🍊', '🍋', '🍓', '🍇', '🍉', '🥑', '🍅', '🥕', '🥔', '🧅', '🥦', '🥬', '🍗', '🥩', '🥓', '🐟', '🦐', '🥚', '🥛', '🧀', '🧈', '🥖', '🥐', '🍞', '🍪', '🍫', '☕', '🍚', '🍝', '🥫', '🫒', '🧂', '💧', '🧃', '🥤', '🍷', '🍺', '🧻', '🧼', '🧽', '🧹', '🧴', '🪥', '🐾', '🛒', '📦']
