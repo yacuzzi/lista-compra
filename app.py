@@ -350,68 +350,68 @@ def render_product_list_mode(items_dict, is_catalog=False):
 
 def render_product_grid_mode(items_dict, is_catalog=False):
     names = list(items_dict.keys())
-    for i in range(0, len(names), 2):
-        cols = st.columns(2, vertical_alignment="top")
-        for j in range(2):
-            if i + j < len(names):
-                name = names[i + j]
-                skey = slugify(name)
-                info = items_dict[name]
-                meta = catalog.get(name, {"icon": "🛒", "cat": "Otros"})
-                icon = meta["icon"]
-                checked = info.get("checked", False) if not is_catalog else False
-                qty = info.get("qty", 1) if not is_catalog else active_items.get(name, {}).get("qty", 0)
-                opacity_style = "opacity: 0.45;" if checked else ""
+    if not names:
+        return
+    # Contenedor único con marcador para rejilla CSS auto-adaptable (3 cols en móvil, más en pantallas anchas)
+    cols = st.columns(len(names), vertical_alignment="top")
+    for idx, name in enumerate(names):
+        skey = slugify(name)
+        info = items_dict[name]
+        meta = catalog.get(name, {"icon": "🛒", "cat": "Otros"})
+        icon = meta["icon"]
+        checked = info.get("checked", False) if not is_catalog else False
+        qty = info.get("qty", 1) if not is_catalog else active_items.get(name, {}).get("qty", 0)
+        card_class = "icon-card checked" if checked else "icon-card"
 
-                with cols[j]:
-                    if j == 0:
-                        st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
-                    st.markdown(
-                        f'<div class="icon-card" style="{opacity_style}">'
-                        f'<div class="icon-card-emoji">{icon}</div>'
-                        f'<div class="icon-card-title">{name}</div>'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
-                    if not is_catalog and st.session_state.modo_compra:
-                        lbl = "En carrito ✓" if checked else "Marcar"
-                        if st.button(lbl, key=f"gchk_{skey}", use_container_width=True):
-                            active_items[name]["checked"] = not checked
-                            save_data()
-                            st.rerun()
-                    else:
-                        qc1, qc2, qc3 = st.columns([1, 1, 1], vertical_alignment="center")
-                        with qc1:
-                            st.markdown('<span class="qty-grid-marker"></span>', unsafe_allow_html=True)
-                            if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
-                                if is_catalog:
-                                    if name in active_items:
-                                        if active_items[name]["qty"] > 1:
-                                            active_items[name]["qty"] -= 1
-                                        else:
-                                            del active_items[name]
-                                        save_data()
-                                        st.rerun()
+        with cols[idx]:
+            if idx == 0:
+                st.markdown('<span class="icon-matrix-marker"></span>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="{card_class}">'
+                f'<div class="icon-card-emoji">{icon}</div>'
+                f'<div class="icon-card-title">{name}</div>'
+                f'</div>',
+                unsafe_allow_html=True
+            )
+            if not is_catalog and st.session_state.modo_compra:
+                lbl = "En carrito ✓" if checked else "Marcar"
+                if st.button(lbl, key=f"gchk_{skey}", use_container_width=True):
+                    active_items[name]["checked"] = not checked
+                    save_data()
+                    st.rerun()
+            else:
+                qc1, qc2, qc3 = st.columns([1, 1, 1], vertical_alignment="center")
+                with qc1:
+                    st.markdown('<span class="qty-grid-marker"></span>', unsafe_allow_html=True)
+                    if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                        if is_catalog:
+                            if name in active_items:
+                                if active_items[name]["qty"] > 1:
+                                    active_items[name]["qty"] -= 1
                                 else:
-                                    if qty > 1:
-                                        active_items[name]["qty"] -= 1
-                                    else:
-                                        del active_items[name]
-                                    save_data()
-                                    st.rerun()
-                        with qc2:
-                            st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
-                        with qc3:
-                            if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
-                                if is_catalog:
-                                    if name in active_items:
-                                        active_items[name]["qty"] += 1
-                                    else:
-                                        active_items[name] = {"qty": 1, "checked": False}
-                                else:
-                                    active_items[name]["qty"] += 1
+                                    del active_items[name]
                                 save_data()
                                 st.rerun()
+                        else:
+                            if qty > 1:
+                                active_items[name]["qty"] -= 1
+                            else:
+                                del active_items[name]
+                            save_data()
+                            st.rerun()
+                with qc2:
+                    st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
+                with qc3:
+                    if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                        if is_catalog:
+                            if name in active_items:
+                                active_items[name]["qty"] += 1
+                            else:
+                                active_items[name] = {"qty": 1, "checked": False}
+                        else:
+                            active_items[name]["qty"] += 1
+                        save_data()
+                        st.rerun()
 
 def render_items(items_dict, is_catalog=False):
     if not items_dict:
