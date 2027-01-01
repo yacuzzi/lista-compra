@@ -612,154 +612,6 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     border-radius: 999px !important;
 }
 
-/* =====================================================================
-   AJUSTE DEL SELECTOR DE CANTIDAD EN MODO CUADRÍCULA
-   Exactamente 75 x 25 px (tres columnas interiores de 25 x 23 px)
-   ===================================================================== */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: stretch !important;
-    justify-content: flex-start !important;
-    flex: 0 0 25px !important;
-    width: 75px !important;
-    min-width: 75px !important;
-    max-width: 75px !important;
-    height: 25px !important;
-    min-height: 25px !important;
-    max-height: 25px !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    gap: 0 !important;
-    border: 1px solid rgba(130, 140, 150, 0.5) !important;
-    border-radius: 6px !important;
-    overflow: hidden !important;
-    box-sizing: border-box !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] > div {
-    flex: 0 0 25px !important;
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] [data-testid="stVerticalBlock"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] [data-testid="stElementContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] [data-testid="stLayoutWrapper"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] [data-testid="stMarkdown"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] [data-testid="stMarkdownContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] [data-testid="stButton"] {
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    gap: 0 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] button {
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-weight: 700 !important;
-    font-size: 0.9rem !important;
-    line-height: 1 !important;
-    color: var(--text-color, inherit) !important;
-    white-space: nowrap !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] button > div,
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] button div[data-testid="stMarkdownContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] button p {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
-    line-height: 23px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    color: var(--text-color, inherit) !important;
-}
-
-.grid-qty-box {
-    box-sizing: border-box !important;
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
-    line-height: 23px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    background: rgba(130, 140, 150, 0.1) !important;
-    border-left: 1px solid rgba(130, 140, 150, 0.28) !important;
-    border-right: 1px solid rgba(130, 140, 150, 0.28) !important;
-    font-weight: 700 !important;
-    font-size: 0.85rem !important;
-    color: var(--text-color, inherit) !important;
-}
-
-.grid-qty-marker,
-[data-testid="stElementContainer"]:has(.grid-qty-marker) {
-    display: none !important;
-}
-
-/* Mantiene las 3 columnas en una sola fila también en móvil vertical (< 640px) */
-@media (max-width: 640px) {
-    [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] {
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        width: 75px !important;
-    }
-    [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"] > div {
-        flex: 0 0 25px !important;
-        width: 25px !important;
-        min-width: 25px !important;
-        max-width: 25px !important;
-    }
-}
-
 .cat-header {
     font-size: 0.72rem;
     font-weight: 700;
@@ -789,4 +641,175 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     color: #52796F;
     margin-top: 6px !important;
     margin-bottom: 4px !important;
+}
+
+/* =====================================================================
+   AJUSTE DEL SELECTOR DE CANTIDAD EN MODO CUADRÍCULA (75 x 25 px)
+   Una sola línea en vertical y en horizontal, 3 celdas de 25 x 23 px.
+   ===================================================================== */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex: 0 0 25px !important;
+    width: 75px !important;
+    min-width: 75px !important;
+    max-width: 75px !important;
+    height: 25px !important;
+    min-height: 25px !important;
+    max-height: 25px !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    border: 1px solid rgba(130, 140, 150, 0.5) !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+}
+
+/* Cada columna ocupa exactamente 25 x 23 px tanto en vertical como en apaisado */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div {
+    display: flex !important;
+    flex: 0 0 25px !important;
+    width: 25px !important;
+    min-width: 25px !important;
+    max-width: 25px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Contenedores internos sin anchos mínimos ni relleno */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stVerticalBlock"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stElementContainer"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stLayoutWrapper"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stButton"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkdown"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkdownContainer"] {
+    width: 25px !important;
+    min-width: 25px !important;
+    max-width: 25px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Botones menos y más: 25 x 23 px exactos, sin cápsula ni padding extra */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 25px !important;
+    min-width: 25px !important;
+    max-width: 25px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    font-weight: 700 !important;
+    font-size: 0.9rem !important;
+    line-height: 23px !important;
+    color: var(--text-color, inherit) !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button > div,
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button div[data-testid="stMarkdownContainer"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button p {
+    width: 25px !important;
+    min-width: 25px !important;
+    max-width: 25px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 23px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: var(--text-color, inherit) !important;
+}
+
+/* Cifra central: 25 x 23 px centrada y sin desplazamiento */
+.grid-qty-box {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 25px !important;
+    min-width: 25px !important;
+    max-width: 25px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+    max-height: 23px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    border-left: 1px solid rgba(130, 140, 150, 0.28) !important;
+    border-right: 1px solid rgba(130, 140, 150, 0.28) !important;
+    background: rgba(130, 140, 150, 0.1) !important;
+    line-height: 23px !important;
+    text-align: center !important;
+    font-weight: 700 !important;
+    font-size: 0.85rem !important;
+    color: var(--text-color, inherit) !important;
+}
+
+/* Ocultar el nodo contenedor del marcador para que no ocupe columna ni altura */
+.grid-qty-marker,
+[data-testid="stElementContainer"]:has(.grid-qty-marker) {
+    display: none !important;
+}
+
+/* Anulación explícita de la regla móvil de Streamlit (< 640px) */
+@media (max-width: 640px) {
+    [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+    div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) {
+        display: flex !important;
+        flex-flow: row nowrap !important;
+        width: 75px !important;
+        min-width: 75px !important;
+        max-width: 75px !important;
+        height: 25px !important;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+    div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div {
+        flex: 0 0 25px !important;
+        width: 25px !important;
+        min-width: 25px !important;
+        max-width: 25px !important;
+        height: 23px !important;
+    }
 }
