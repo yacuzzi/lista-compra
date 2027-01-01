@@ -353,10 +353,9 @@ def render_product_grid_mode(items_dict, is_catalog=False):
     if not names:
         return
 
-    # Contenedor vertical nativo de Streamlit que se transforma en CSS Grid auto-adaptable (3 cols en móvil)
-    # Cada tarjeta es un st.container(border=True) independiente -> sin columnas anidadas
-    with st.container():
-        st.markdown('<span class="icon-matrix-marker"></span>', unsafe_allow_html=True)
+    # Contenedor explícito en el código (st.container(horizontal=True)) independiente de st.columns
+    # Cada tarjeta es un st.container(border=True) con dimensiones exactas 106 x 166 px
+    with st.container(horizontal=True, horizontal_alignment="left", gap="small"):
         for name in names:
             skey = slugify(name)
             info = items_dict[name]
@@ -366,9 +365,9 @@ def render_product_grid_mode(items_dict, is_catalog=False):
             qty = info.get("qty", 1) if not is_catalog else active_items.get(name, {}).get("qty", 0)
             card_class = "icon-card checked" if checked else "icon-card"
 
-            with st.container(border=True):
+            with st.container(border=True, width=106, height=166):
                 st.markdown(
-                    f'<span class="icon-card-marker"></span>'
+                    f'<span class="fixed-tile-marker"></span>'
                     f'<div class="{card_class}">'
                     f'<div class="icon-card-emoji">{icon}</div>'
                     f'<div class="icon-card-title">{name}</div>'
@@ -382,10 +381,9 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                         save_data()
                         st.rerun()
                 else:
-                    qc1, qc2, qc3 = st.columns([1, 1, 1], vertical_alignment="center")
-                    with qc1:
-                        st.markdown('<span class="qty-grid-marker"></span>', unsafe_allow_html=True)
-                        if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                    with st.container(horizontal=True, horizontal_alignment="center", gap=None):
+                        st.markdown('<span class="qty-row-marker"></span>', unsafe_allow_html=True)
+                        if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}"):
                             if is_catalog:
                                 if name in active_items:
                                     if active_items[name]["qty"] > 1:
@@ -401,10 +399,8 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                                     del active_items[name]
                                 save_data()
                                 st.rerun()
-                    with qc2:
                         st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
-                    with qc3:
-                        if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                        if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}"):
                             if is_catalog:
                                 if name in active_items:
                                     active_items[name]["qty"] += 1
