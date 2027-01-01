@@ -42,7 +42,8 @@ div[data-testid="stElementContainer"]:has(.top-bar-marker),
 div[data-testid="stElementContainer"]:has(.tab-active-marker),
 div[data-testid="stElementContainer"]:has(.act-row),
 div[data-testid="stElementContainer"]:has(.btn-add-marker),
-div[data-testid="stElementContainer"]:has(.flat-item-marker) {
+div[data-testid="stElementContainer"]:has(.flat-item-marker),
+div[data-testid="stElementContainer"]:has(.icon-grid-wrap-marker) {
     display: none !important;
 }
 
@@ -496,32 +497,24 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(5) b
 }
 
 /* =====================================================================
-   MODO ICONOS: REJILLA FIJA DE 3 COLUMNAS Y TARJETAS DE 106 x 166 px
+   MODO ICONOS: REJILLA AUTO-AJUSTABLE CON TARJETAS DE 106 x 166 px
+   - Mantiene siempre ancho fijo de 106 px y separación fija de 8 px
+   - En vertical muestra 3 columnas; en horizontal amplía automáticamente
+     el número de columnas (5, 6, 7...) y centra el bloque dejando el
+     espacio sobrante repartido a ambos lados.
    ===================================================================== */
-div[data-testid="stHorizontalBlock"]:has(.icon-card) {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: space-between !important;
-    align-items: flex-start !important;
-    gap: 6px !important;
+div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-grid-wrap-marker) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, 106px) !important;
+    justify-content: center !important;
+    align-items: start !important;
+    gap: 8px !important;
     width: 100% !important;
     margin: 4px 0 !important;
     padding: 0 !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn"] {
-    flex: 0 0 106px !important;
-    width: 106px !important;
-    min-width: 106px !important;
-    max-width: 106px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: flex !important;
-    justify-content: center !important;
-}
-
-div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn"] [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card) {
+div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-grid-wrap-marker) > [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card) {
     width: 106px !important;
     min-width: 106px !important;
     max-width: 106px !important;
@@ -620,7 +613,6 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
 
 /* =====================================================================
    SELECTOR DE CANTIDAD EN MODO CUADRÍCULA: 90 x 24 px EN UNA SOLA LÍNEA
-   Sin st.columns anidadas: usa el st.container() interno con .grid-qty-row-marker
    ===================================================================== */
 [data-testid="stElementContainer"]:has(.grid-qty-row-marker) {
     display: none !important;

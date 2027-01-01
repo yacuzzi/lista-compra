@@ -326,16 +326,18 @@ def render_product_list_mode(items_dict, is_catalog=False):
                 save_data()
                 st.rerun()
 
-# --- VISTA CUADRÍCULA: tarjetas y selector 90 x 24 px ---
+# --- VISTA CUADRÍCULA: rejilla fluida de columnas fijas de 106 x 166 px ---
 def render_product_grid_mode(items_dict, is_catalog=False):
     names = list(items_dict.keys())
     if not names:
         return
 
-    for start in range(0, len(names), 3):
-        chunk = names[start:start + 3]
-        cols = st.columns(3, gap="small")
-        for idx, name in enumerate(chunk):
+    # Un único bloque de tarjetas para que CSS Grid reparta automáticamente
+    # tantas columnas de 106px como quepan en el ancho (vertical u horizontal)
+    # y deje el espacio sobrante equilibrado a ambos lados.
+    with st.container():
+        st.markdown('<span class="icon-grid-wrap-marker"></span>', unsafe_allow_html=True)
+        for name in names:
             skey = slugify(name)
             info = items_dict[name]
             meta = catalog.get(name, {"icon": "🛒", "cat": "Otros"})
@@ -344,51 +346,50 @@ def render_product_grid_mode(items_dict, is_catalog=False):
             qty = info.get("qty", 1) if not is_catalog else active_items.get(name, {}).get("qty", 0)
             card_class = "icon-card checked" if checked else "icon-card"
 
-            with cols[idx]:
-                with st.container(border=True):
-                    st.markdown(
-                        f'<div class="{card_class}">'
-                        f'<div class="icon-card-emoji">{icon}</div>'
-                        f'<div class="icon-card-title">{html.escape(str(name))}</div>'
-                        f'</div>',
-                        unsafe_allow_html=True
-                    )
-                    if not is_catalog and st.session_state.modo_compra:
-                        lbl = "En carrito ✓" if checked else "Marcar"
-                        if st.button(lbl, key=f"gchk_{skey}", use_container_width=True):
-                            active_items[name]["checked"] = not checked
-                            save_data()
-                            st.rerun()
-                    else:
-                        with st.container():
-                            st.markdown('<span class="grid-qty-row-marker"></span>', unsafe_allow_html=True)
-                            if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}"):
-                                if is_catalog:
-                                    if name in active_items:
-                                        if active_items[name]["qty"] > 1:
-                                            active_items[name]["qty"] -= 1
-                                        else:
-                                            del active_items[name]
-                                        save_data()
-                                        st.rerun()
-                                else:
-                                    if qty > 1:
+            with st.container(border=True):
+                st.markdown(
+                    f'<div class="{card_class}">'
+                    f'<div class="icon-card-emoji">{icon}</div>'
+                    f'<div class="icon-card-title">{html.escape(str(name))}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True
+                )
+                if not is_catalog and st.session_state.modo_compra:
+                    lbl = "En carrito ✓" if checked else "Marcar"
+                    if st.button(lbl, key=f"gchk_{skey}", use_container_width=True):
+                        active_items[name]["checked"] = not checked
+                        save_data()
+                        st.rerun()
+                else:
+                    with st.container():
+                        st.markdown('<span class="grid-qty-row-marker"></span>', unsafe_allow_html=True)
+                        if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}"):
+                            if is_catalog:
+                                if name in active_items:
+                                    if active_items[name]["qty"] > 1:
                                         active_items[name]["qty"] -= 1
                                     else:
                                         del active_items[name]
                                     save_data()
                                     st.rerun()
-                            st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
-                            if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}"):
-                                if is_catalog:
-                                    if name in active_items:
-                                        active_items[name]["qty"] += 1
-                                    else:
-                                        active_items[name] = {"qty": 1, "checked": False}
+                            else:
+                                if qty > 1:
+                                    active_items[name]["qty"] -= 1
                                 else:
-                                    active_items[name]["qty"] += 1
+                                    del active_items[name]
                                 save_data()
                                 st.rerun()
+                        st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
+                        if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}"):
+                            if is_catalog:
+                                if name in active_items:
+                                    active_items[name]["qty"] += 1
+                                else:
+                                    active_items[name] = {"qty": 1, "checked": False}
+                            else:
+                                active_items[name]["qty"] += 1
+                            save_data()
+                            st.rerun()
 
 # --- DISTRIBUCIÓN: categorías y modo de visualización ---
 def render_items(items_dict, is_catalog=False):
