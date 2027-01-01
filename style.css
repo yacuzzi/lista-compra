@@ -521,8 +521,8 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     justify-content: center !important;
 }
 
-/* Contenedor st.container(border=True, width=106, height=166) */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) {
+/* Tarjeta st.container(border=True) en Streamlit moderno */
+div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn"] [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card) {
     width: 106px !important;
     min-width: 106px !important;
     max-width: 106px !important;
@@ -531,24 +531,16 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     max-height: 166px !important;
     padding: 6px 3px 8px 3px !important;
     margin: 0 !important;
+    gap: 0 !important;
     box-sizing: border-box !important;
     background: rgba(130, 140, 150, 0.08) !important;
     border: 1px solid rgba(130, 140, 150, 0.22) !important;
     border-radius: 14px !important;
-    overflow: hidden !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) > div,
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) [data-testid="stVerticalBlock"] {
-    width: 100% !important;
-    height: 100% !important;
-    gap: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: space-between !important;
+    overflow: hidden !important;
 }
 
 .icon-card {
@@ -596,14 +588,6 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     text-align: center !important;
 }
 
-/* Botón Marcar / En carrito dentro de la tarjeta (excluyendo botones del selector de cantidad) */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) [data-testid="stButton"]:not(:has(button[kind])) {
-    width: 92px !important;
-    margin: 0 auto !important;
-    display: flex !important;
-    justify-content: center !important;
-}
-
 .cat-header {
     font-size: 0.72rem;
     font-weight: 700;
@@ -636,173 +620,158 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
 }
 
 /* =====================================================================
-   SELECTOR DE CANTIDAD EN MODO CUADRÍCULA (90 x 25 px -> 3 x 30 px)
-   Identificado por :has(.grid-qty-box) para que funcione tanto si hay
-   marcador como si el bloque tiene las 3 columnas de -, cifra y +.
+   SELECTOR DE CANTIDAD EN MODO CUADRÍCULA: 90 x 24 px EN UNA SOLA LÍNEA
+   SOLUCIÓN AL BUG DE STREAMLIT CON st.columns ANIDADAS:
+   Streamlit Cloud no renderiza bien columnas dentro de columnas en móvil;
+   en su lugar, colocamos los 3 elementos (botón -, cifra, botón +)
+   en fila usando CSS Grid sobre el contenedor [data-testid="stHorizontalBlock"]:has(.grid-qty-box)
+   y anulando el display:none del stElementContainer de qc2.
    ===================================================================== */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+
+/* IMPORTANTE: en app.py qc2 contiene:
+   st.markdown('<span class="grid-qty-marker"></span><div class="grid-qty-box">{qty}</div>')
+   ¡EL SELECTOR ANTERIOR OCULTABA TODO EL stElementContainer DE qc2 PORQUE TENÍA .grid-qty-marker!
+   Por eso desaparecía la cifra por completo. */
+
+.grid-qty-marker {
+    display: none !important;
+}
+
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) {
     display: grid !important;
     grid-template-columns: 30px 30px 30px !important;
-    grid-template-rows: 23px !important;
-    align-items: center !important;
-    justify-items: center !important;
+    grid-template-rows: 22px !important;
     width: 90px !important;
     min-width: 90px !important;
     max-width: 90px !important;
-    height: 25px !important;
-    min-height: 25px !important;
-    max-height: 25px !important;
-    gap: 0 !important;
-    padding: 0 !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
     margin: 0 auto !important;
-    box-sizing: border-box !important;
+    padding: 0 !important;
+    gap: 0 !important;
     border: 1px solid rgba(130, 140, 150, 0.5) !important;
     border-radius: 6px !important;
     overflow: hidden !important;
+    box-sizing: border-box !important;
 }
 
-/* Si existe una columna extra solo para .grid-qty-marker, se colapsa a 0 */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div:has(.grid-qty-marker),
-[data-testid="stElementContainer"]:has(.grid-qty-marker),
-.grid-qty-marker {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-/* Cada una de las 3 columnas visibles (-, cifra, +) */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div:not(:has(.grid-qty-marker)) {
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div[data-testid="stColumn"] {
     display: flex !important;
     width: 30px !important;
     min-width: 30px !important;
     max-width: 30px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
     margin: 0 !important;
     padding: 0 !important;
-    box-sizing: border-box !important;
     align-items: center !important;
     justify-content: center !important;
-    overflow: hidden !important;
+    box-sizing: border-box !important;
 }
 
-/* Wrappers internos dentro de cada celda */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stVerticalBlock"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stElementContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stLayoutWrapper"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stButton"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdown"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdownContainer"] {
+    display: flex !important;
     width: 30px !important;
     min-width: 30px !important;
     max-width: 30px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
     margin: 0 !important;
     padding: 0 !important;
     gap: 0 !important;
-    box-sizing: border-box !important;
-    display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+    box-sizing: border-box !important;
 }
 
-/* Botones - y + sin píldora redonda ni ancho fijo de 92px */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+/* Botones − y + limpios (30 x 22 px, sin forma ovalada) */
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
     width: 30px !important;
     min-width: 30px !important;
     max-width: 30px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
-    padding: 0 !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
     margin: 0 !important;
+    padding: 0 !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     background: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     font-weight: 700 !important;
     font-size: 0.92rem !important;
-    line-height: 23px !important;
+    line-height: 22px !important;
     color: var(--text-color, inherit) !important;
     white-space: nowrap !important;
     box-sizing: border-box !important;
 }
 
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button > div,
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button div[data-testid="stMarkdownContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
 div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button p {
     width: 30px !important;
     min-width: 30px !important;
     max-width: 30px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
     margin: 0 !important;
     padding: 0 !important;
-    line-height: 23px !important;
+    line-height: 22px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     color: var(--text-color, inherit) !important;
 }
 
-/* Cifra central visible (30 x 23 px) */
+/* Cifra central visible (30 x 22 px) */
 .grid-qty-box {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
     width: 30px !important;
     min-width: 30px !important;
     max-width: 30px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    max-height: 23px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
     margin: 0 !important;
     padding: 0 !important;
     transform: none !important;
-    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(130, 140, 150, 0.1) !important;
     border-left: 1px solid rgba(130, 140, 150, 0.28) !important;
     border-right: 1px solid rgba(130, 140, 150, 0.28) !important;
-    background: rgba(130, 140, 150, 0.1) !important;
-    line-height: 23px !important;
-    text-align: center !important;
     font-weight: 700 !important;
     font-size: 0.85rem !important;
+    line-height: 22px !important;
+    text-align: center !important;
     color: var(--text-color, inherit) !important;
+    box-sizing: border-box !important;
 }
 
-/* Mantener botón "Marcar / En carrito" cuando NO es el selector de cantidad */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [data-testid="stButton"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [data-testid="stButton"] button {
+/* Botón Marcar / En carrito cuando está en modo compra */
+div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card)
+> [data-testid="stElementContainer"] [data-testid="stButton"],
+div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card)
+> [data-testid="stElementContainer"] [data-testid="stButton"] button {
     width: 92px !important;
     min-width: 92px !important;
     max-width: 92px !important;
     height: 24px !important;
     min-height: 24px !important;
     padding: 0 4px !important;
+    margin: 0 auto !important;
     font-size: 0.74rem !important;
     border-radius: 999px !important;
 }
