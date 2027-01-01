@@ -332,8 +332,6 @@ def render_product_grid_mode(items_dict, is_catalog=False):
     if not names:
         return
 
-    # Reparto en filas explícitas de 3 columnas desde el código Python
-    # Cada tarjeta es un st.container(border=True) de tamaño fijo 106 x 166 px
     for start in range(0, len(names), 3):
         chunk = names[start:start + 3]
         cols = st.columns(3, gap="small")
@@ -362,9 +360,9 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                             save_data()
                             st.rerun()
                     else:
-                        qc1, qc2, qc3 = st.columns([1, 1, 1], gap=None)
-                        with qc1:
-                            if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                        with st.container():
+                            st.markdown('<span class="grid-qty-row-marker"></span>', unsafe_allow_html=True)
+                            if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}"):
                                 if is_catalog:
                                     if name in active_items:
                                         if active_items[name]["qty"] > 1:
@@ -380,10 +378,8 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                                         del active_items[name]
                                     save_data()
                                     st.rerun()
-                        with qc2:
-                            st.markdown(f'<span class="grid-qty-marker"></span><div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
-                        with qc3:
-                            if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                            st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
+                            if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}"):
                                 if is_catalog:
                                     if name in active_items:
                                         active_items[name]["qty"] += 1

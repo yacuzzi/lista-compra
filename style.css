@@ -521,7 +521,6 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     justify-content: center !important;
 }
 
-/* Tarjeta st.container(border=True) en Streamlit moderno */
 div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn"] [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card) {
     width: 106px !important;
     min-width: 106px !important;
@@ -621,26 +620,18 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
 
 /* =====================================================================
    SELECTOR DE CANTIDAD EN MODO CUADRÍCULA: 90 x 24 px EN UNA SOLA LÍNEA
-   SOLUCIÓN AL BUG DE STREAMLIT CON st.columns ANIDADAS:
-   Streamlit Cloud no renderiza bien columnas dentro de columnas en móvil;
-   en su lugar, colocamos los 3 elementos (botón -, cifra, botón +)
-   en fila usando CSS Grid sobre el contenedor [data-testid="stHorizontalBlock"]:has(.grid-qty-box)
-   y anulando el display:none del stElementContainer de qc2.
+   Sin st.columns anidadas: usa el st.container() interno con .grid-qty-row-marker
    ===================================================================== */
-
-/* IMPORTANTE: en app.py qc2 contiene:
-   st.markdown('<span class="grid-qty-marker"></span><div class="grid-qty-box">{qty}</div>')
-   ¡EL SELECTOR ANTERIOR OCULTABA TODO EL stElementContainer DE qc2 PORQUE TENÍA .grid-qty-marker!
-   Por eso desaparecía la cifra por completo. */
-
-.grid-qty-marker {
+[data-testid="stElementContainer"]:has(.grid-qty-row-marker) {
     display: none !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) {
-    display: grid !important;
-    grid-template-columns: 30px 30px 30px !important;
-    grid-template-rows: 22px !important;
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
     width: 90px !important;
     min-width: 90px !important;
     max-width: 90px !important;
@@ -656,7 +647,25 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) {
     box-sizing: border-box !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div[data-testid="stColumn"] {
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) > [data-testid="stElementContainer"]:not(:has(.grid-qty-row-marker)) {
+    display: flex !important;
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+}
+
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) [data-testid="stButton"],
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) [data-testid="stMarkdown"],
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) [data-testid="stMarkdownContainer"] {
     display: flex !important;
     width: 30px !important;
     min-width: 30px !important;
@@ -671,29 +680,7 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div[data-testid="stCol
     box-sizing: border-box !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stVerticalBlock"],
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stElementContainer"],
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stLayoutWrapper"],
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stButton"],
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdown"],
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdownContainer"] {
-    display: flex !important;
-    width: 30px !important;
-    min-width: 30px !important;
-    max-width: 30px !important;
-    height: 22px !important;
-    min-height: 22px !important;
-    max-height: 22px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    gap: 0 !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-}
-
-/* Botones − y + limpios (30 x 22 px, sin forma ovalada) */
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button {
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) button {
     width: 30px !important;
     min-width: 30px !important;
     max-width: 30px !important;
@@ -717,9 +704,9 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button {
     box-sizing: border-box !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button > div,
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button div[data-testid="stMarkdownContainer"],
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button p {
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) button > div,
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) button div[data-testid="stMarkdownContainer"],
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .grid-qty-row-marker) button p {
     width: 30px !important;
     min-width: 30px !important;
     max-width: 30px !important;
@@ -735,7 +722,6 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button p {
     color: var(--text-color, inherit) !important;
 }
 
-/* Cifra central visible (30 x 22 px) */
 .grid-qty-box {
     width: 30px !important;
     min-width: 30px !important;
@@ -745,7 +731,6 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button p {
     max-height: 22px !important;
     margin: 0 !important;
     padding: 0 !important;
-    transform: none !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
