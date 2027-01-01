@@ -5,6 +5,7 @@ import re
 
 st.set_page_config(page_title="Mi Compra", page_icon="🛒", layout="wide", initial_sidebar_state="collapsed")
 
+# Cargar CSS externo manteniendo una sola linea de st.markdown
 css_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css")
 if os.path.exists(css_path):
     with open(css_path, "r", encoding="utf-8") as f:
@@ -101,11 +102,11 @@ def save_data():
 if "app_data" not in st.session_state:
     st.session_state.app_data = load_data()
 if "vista" not in st.session_state:
-    st.session_state.vista = "lista"
+    st.session_state.vista = "lista"  # "lista" o "catalogo"
 if "modo_compra" not in st.session_state:
     st.session_state.modo_compra = False
 if "display_mode" not in st.session_state:
-    st.session_state.display_mode = "lista"
+    st.session_state.display_mode = "lista"  # "lista" o "iconos"
 if "group_by_cat" not in st.session_state:
     st.session_state.group_by_cat = False
 if "show_add_panel" not in st.session_state:
@@ -291,34 +292,6 @@ if st.session_state.show_add_panel:
 def slugify(text):
     return re.sub(r'[^a-zA-Z0-9]', '_', text)
 
-def handle_dec(name, qty, is_catalog):
-    if is_catalog:
-        if name in active_items:
-            if active_items[name]["qty"] > 1:
-                active_items[name]["qty"] -= 1
-            else:
-                del active_items[name]
-            save_data()
-            st.rerun()
-    else:
-        if qty > 1:
-            active_items[name]["qty"] -= 1
-        else:
-            del active_items[name]
-        save_data()
-        st.rerun()
-
-def handle_inc(name, is_catalog):
-    if is_catalog:
-        if name in active_items:
-            active_items[name]["qty"] += 1
-        else:
-            active_items[name] = {"qty": 1, "checked": False}
-    else:
-        active_items[name]["qty"] += 1
-    save_data()
-    st.rerun()
-
 def render_product_list_mode(items_dict, is_catalog=False):
     for name, info in items_dict.items():
         skey = slugify(name)
@@ -344,23 +317,44 @@ def render_product_list_mode(items_dict, is_catalog=False):
 
         with c3:
             if st.button("−", key=f"dec_{'cat' if is_catalog else 'lst'}_{skey}"):
-                handle_dec(name, qty, is_catalog)
+                if is_catalog:
+                    if name in active_items:
+                        if active_items[name]["qty"] > 1:
+                            active_items[name]["qty"] -= 1
+                        else:
+                            del active_items[name]
+                        save_data()
+                        st.rerun()
+                else:
+                    if qty > 1:
+                        active_items[name]["qty"] -= 1
+                    else:
+                        del active_items[name]
+                    save_data()
+                    st.rerun()
 
         with c4:
             st.markdown(f'<div class="flat-qty-val">{qty}</div>', unsafe_allow_html=True)
 
         with c5:
             if st.button("+", key=f"inc_{'cat' if is_catalog else 'lst'}_{skey}"):
-                handle_inc(name, is_catalog)
+                if is_catalog:
+                    if name in active_items:
+                        active_items[name]["qty"] += 1
+                    else:
+                        active_items[name] = {"qty": 1, "checked": False}
+                else:
+                    active_items[name]["qty"] += 1
+                save_data()
+                st.rerun()
 
 def render_product_grid_mode(items_dict, is_catalog=False):
     names = list(items_dict.keys())
     if not names:
         return
 
-    # Reparto en filas explícitas de 3 columnas desde el código Python.
-    # Dentro de cada celda de 3 columnas: icono, nombre y un contenedor horizontal
-    # único con clase .grid-qty-pill que une [- | cifra | +] sin columnas anidadas extras.
+    # Reparto en filas explícitas de 3 columnas desde el código Python
+    # Cada tarjeta es un st.container(border=True) de tamaño fijo 106 x 166 px
     for start in range(0, len(names), 3):
         chunk = names[start:start + 3]
         cols = st.columns(3, gap="small")
@@ -389,13 +383,37 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                             save_data()
                             st.rerun()
                     else:
-                        with st.container(horizontal=True, horizontal_alignment="center", vertical_alignment="center", gap=None):
-                            st.markdown('<span class="grid-qty-pill-marker"></span>', unsafe_allow_html=True)
-                            if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}"):
-                                handle_dec(name, qty, is_catalog)
+                        qc1, qc2, qc3 = st.columns([1, 1, 1], gap=None)
+                        with qc1:
+                            if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                                if is_catalog:
+                                    if name in active_items:
+                                        if active_items[name]["qty"] > 1:
+                                            active_items[name]["qty"] -= 1
+                                        else:
+                                            del active_items[name]
+                                        save_data()
+                                        st.rerun()
+                                else:
+                                    if qty > 1:
+                                        active_items[name]["qty"] -= 1
+                                    else:
+                                        del active_items[name]
+                                    save_data()
+                                    st.rerun()
+                        with qc2:
                             st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
-                            if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}"):
-                                handle_inc(name, is_catalog)
+                        with qc3:
+                            if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                                if is_catalog:
+                                    if name in active_items:
+                                        active_items[name]["qty"] += 1
+                                    else:
+                                        active_items[name] = {"qty": 1, "checked": False}
+                                else:
+                                    active_items[name]["qty"] += 1
+                                save_data()
+                                st.rerun()
 
 def render_items(items_dict, is_catalog=False):
     if not items_dict:
