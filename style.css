@@ -185,9 +185,11 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div {
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div [data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div [data-testid="stElementContainer"],
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div [data-testid="stMarkdown"],
+div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div [data-testid="stMarkdownContainer"],
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div [data-testid="stButton"] {
     width: 100% !important;
     height: 100% !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     gap: 0 !important;
@@ -302,6 +304,7 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(4) {
     border-top: 1px solid rgba(130, 140, 150, 0.5) !important;
     border-bottom: 1px solid rgba(130, 140, 150, 0.5) !important;
     background-color: rgba(130, 140, 150, 0.1) !important;
+    overflow: hidden !important;
 }
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(5) {
     grid-column: 5 / 6 !important;
@@ -328,7 +331,7 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(5) b
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
-    padding: 0 0 2px 0 !important;
+    padding: 0 !important;
     margin: 0 !important;
     font-weight: 700 !important;
     font-size: 0.95rem !important;
@@ -355,18 +358,21 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(5) b
     color: var(--text-color, inherit) !important;
 }
 
+/* Cifra central con line-height exacto igual a la altura interior (22px) para evitar desfase por fuente */
 .flat-qty-val {
     box-sizing: border-box !important;
     width: 100% !important;
-    height: 100% !important;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 22px !important;
     margin: 0 !important;
-    padding: 0 0 3px 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    padding: 0 !important;
+    display: block !important;
+    text-align: center !important;
+    line-height: 22px !important;
     font-weight: 700 !important;
     font-size: 0.88rem !important;
-    line-height: 1 !important;
+    transform: translateY(-1px) !important;
 }
 
 /* Botón + Añadir en Catálogo alineado a la izquierda en la fila 2 */
@@ -420,6 +426,21 @@ div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) > div {
     align-items: center !important;
     justify-content: center !important;
 }
+div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) [data-testid="stMarkdown"],
+div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) [data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) [data-testid="stButton"] {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
 div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) button {
     border: none !important;
     border-radius: 0 !important;
@@ -427,7 +448,7 @@ div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) button {
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
-    padding: 0 0 2px 0 !important;
+    padding: 0 !important;
     margin: 0 !important;
     display: flex !important;
     align-items: center !important;
@@ -448,17 +469,16 @@ div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) button p {
 .grid-qty-box {
     box-sizing: border-box !important;
     width: 100%;
-    height: 100%;
-    padding: 0 0 3px 0 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    height: 22px;
+    line-height: 22px;
+    display: block;
+    text-align: center;
     background: rgba(130, 140, 150, 0.1);
     border-left: 1px solid rgba(130, 140, 150, 0.28);
     border-right: 1px solid rgba(130, 140, 150, 0.28);
     font-weight: 700;
     font-size: 0.88rem;
-    line-height: 1;
+    transform: translateY(-1px);
 }
 
 .cat-header {
