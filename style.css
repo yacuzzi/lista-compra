@@ -596,20 +596,12 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     text-align: center !important;
 }
 
-/* Botón Marcar / En carrito dentro de la tarjeta */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) [data-testid="stButton"] {
+/* Botón Marcar / En carrito dentro de la tarjeta (excluyendo botones del selector de cantidad) */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) [data-testid="stButton"]:not(:has(button[kind])) {
     width: 92px !important;
     margin: 0 auto !important;
     display: flex !important;
     justify-content: center !important;
-}
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) [data-testid="stButton"] button {
-    width: 92px !important;
-    height: 24px !important;
-    min-height: 24px !important;
-    padding: 0 4px !important;
-    font-size: 0.74rem !important;
-    border-radius: 999px !important;
 }
 
 .cat-header {
@@ -644,19 +636,20 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
 }
 
 /* =====================================================================
-   AJUSTE DEL SELECTOR DE CANTIDAD EN MODO CUADRÍCULA (75 x 25 px)
-   Una sola línea en vertical y en horizontal, 3 celdas de 25 x 23 px.
+   SELECTOR DE CANTIDAD EN MODO CUADRÍCULA (90 x 25 px -> 3 x 30 px)
+   Identificado por :has(.grid-qty-box) para que funcione tanto si hay
+   marcador como si el bloque tiene las 3 columnas de -, cifra y +.
    ===================================================================== */
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) {
-    display: flex !important;
-    flex-flow: row nowrap !important;
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) {
+    display: grid !important;
+    grid-template-columns: 30px 30px 30px !important;
+    grid-template-rows: 23px !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    flex: 0 0 25px !important;
-    width: 75px !important;
-    min-width: 75px !important;
-    max-width: 75px !important;
+    justify-items: center !important;
+    width: 90px !important;
+    min-width: 90px !important;
+    max-width: 90px !important;
     height: 25px !important;
     min-height: 25px !important;
     max-height: 25px !important;
@@ -669,40 +662,52 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) {
     overflow: hidden !important;
 }
 
-/* Cada columna ocupa exactamente 25 x 23 px tanto en vertical como en apaisado */
+/* Si existe una columna extra solo para .grid-qty-marker, se colapsa a 0 */
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div {
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div:has(.grid-qty-marker),
+[data-testid="stElementContainer"]:has(.grid-qty-marker),
+.grid-qty-marker {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Cada una de las 3 columnas visibles (-, cifra, +) */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div:not(:has(.grid-qty-marker)) {
     display: flex !important;
-    flex: 0 0 25px !important;
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
     height: 23px !important;
     min-height: 23px !important;
     max-height: 23px !important;
-    padding: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
     box-sizing: border-box !important;
     align-items: center !important;
     justify-content: center !important;
+    overflow: hidden !important;
 }
 
-/* Contenedores internos sin anchos mínimos ni relleno */
+/* Wrappers internos dentro de cada celda */
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stVerticalBlock"],
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stElementContainer"],
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stLayoutWrapper"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stLayoutWrapper"],
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stButton"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stButton"],
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkdown"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdown"],
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkdownContainer"] {
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdownContainer"] {
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
     height: 23px !important;
     min-height: 23px !important;
     max-height: 23px !important;
@@ -715,26 +720,26 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkd
     justify-content: center !important;
 }
 
-/* Botones menos y más: 25 x 23 px exactos, sin cápsula ni padding extra */
+/* Botones - y + sin píldora redonda ni ancho fijo de 92px */
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button {
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
     height: 23px !important;
     min-height: 23px !important;
     max-height: 23px !important;
     padding: 0 !important;
     margin: 0 !important;
-    border: 0 !important;
+    border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     background: transparent !important;
     font-weight: 700 !important;
-    font-size: 0.9rem !important;
+    font-size: 0.92rem !important;
     line-height: 23px !important;
     color: var(--text-color, inherit) !important;
     white-space: nowrap !important;
@@ -742,14 +747,14 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button {
 }
 
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button > div,
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button > div,
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button div[data-testid="stMarkdownContainer"],
 [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button p {
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button p {
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
     height: 23px !important;
     min-height: 23px !important;
     max-height: 23px !important;
@@ -762,14 +767,14 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button p {
     color: var(--text-color, inherit) !important;
 }
 
-/* Cifra central: 25 x 23 px centrada y sin desplazamiento */
+/* Cifra central visible (30 x 23 px) */
 .grid-qty-box {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 25px !important;
-    min-width: 25px !important;
-    max-width: 25px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
     height: 23px !important;
     min-height: 23px !important;
     max-height: 23px !important;
@@ -787,29 +792,17 @@ div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button p {
     color: var(--text-color, inherit) !important;
 }
 
-/* Ocultar el nodo contenedor del marcador para que no ocupe columna ni altura */
-.grid-qty-marker,
-[data-testid="stElementContainer"]:has(.grid-qty-marker) {
-    display: none !important;
-}
-
-/* Anulación explícita de la regla móvil de Streamlit (< 640px) */
-@media (max-width: 640px) {
-    [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-    div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) {
-        display: flex !important;
-        flex-flow: row nowrap !important;
-        width: 75px !important;
-        min-width: 75px !important;
-        max-width: 75px !important;
-        height: 25px !important;
-    }
-    [data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
-    div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div {
-        flex: 0 0 25px !important;
-        width: 25px !important;
-        min-width: 25px !important;
-        max-width: 25px !important;
-        height: 23px !important;
-    }
+/* Mantener botón "Marcar / En carrito" cuando NO es el selector de cantidad */
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [data-testid="stButton"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card)
+> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [data-testid="stButton"] button {
+    width: 92px !important;
+    min-width: 92px !important;
+    max-width: 92px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 4px !important;
+    font-size: 0.74rem !important;
+    border-radius: 999px !important;
 }
