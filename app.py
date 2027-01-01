@@ -1,409 +1,455 @@
-import time
-import pandas as pd
 import streamlit as st
-from streamlit_gsheets import GSheetsConnection
-from iconos import get_ico
+import json
+import os
+import re
 
-st.set_page_config(page_title="Lista de la compra", page_icon="📝", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Mi Compra", page_icon="🛒", layout="wide", initial_sidebar_state="collapsed")
 
-with open("style.css", encoding="utf-8") as f:
-    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+# Cargar CSS externo manteniendo una sola linea de st.markdown
+css_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css")
+if os.path.exists(css_path):
+    with open(css_path, "r", encoding="utf-8") as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
-conn = st.connection("gsheets", type=GSheetsConnection)
-COLS = ["producto", "categoria", "cantidad", "en_carrito", "nombre_lista"]
+DATA_FILE = "datos_compra.json"
 
-def parse_cant(v):
-    try:
-        return max(1, int(float(str(v).strip())))
-    except Exception:
-        return 1
+CATEGORIAS = [
+    "Frutas y Verduras", "Carnicería y Pescadería", "Lácteos y Huevos",
+    "Panadería y Desayuno", "Despensa", "Bebidas", "Limpieza y Hogar", "Otros"
+]
 
-def leer_google():
-    lst = conn.read(worksheet="ListaActual", ttl=0).dropna(how="all")
-    cat = conn.read(worksheet="Catalogo", ttl=0).dropna(how="all")
-    if lst.empty or "producto" not in lst.columns:
-        lst = pd.DataFrame(columns=COLS)
-    else:
-        if "nombre_lista" not in lst.columns:
-            lst["nombre_lista"] = "General"
-        lst["nombre_lista"] = lst["nombre_lista"].fillna("General").replace("", "General")
-        lst["en_carrito"] = lst["en_carrito"].astype(bool)
-        lst["cantidad"] = lst["cantidad"].apply(parse_cant)
-        lst = lst.groupby(["producto", "categoria", "en_carrito", "nombre_lista"], as_index=False)["cantidad"].sum()[COLS]
-    if cat.empty or "producto" not in cat.columns:
-        cat = pd.DataFrame(columns=["producto", "categoria", "veces_comprado"])
-    else:
-        cat["veces_comprado"] = pd.to_numeric(cat["veces_comprado"], errors="coerce").fillna(1).astype(int)
-    st.session_state.todas = lst
-    st.session_state.cat = cat
-    st.session_state.pendiente_listas = False
-    st.session_state.pendiente_cat = False
-    nombres = sorted(lst["nombre_lista"].unique().tolist()) or ["General"]
-    st.session_state.listas = sorted(list(set(st.session_state.get("listas", []) + nombres)))
+CATALOGO_INICIAL = {
+    "Manzanas": {"icon": "🍎", "cat": "Frutas y Verduras"},
+    "Plátanos": {"icon": "🍌", "cat": "Frutas y Verduras"},
+    "Tomates": {"icon": "🍅", "cat": "Frutas y Verduras"},
+    "Lechuga": {"icon": "🥬", "cat": "Frutas y Verduras"},
+    "Patatas": {"icon": "🥔", "cat": "Frutas y Verduras"},
+    "Pechuga de pollo": {"icon": "🍗", "cat": "Carnicería y Pescadería"},
+    "Salmón": {"icon": "🐟", "cat": "Carnicería y Pescadería"},
+    "Carne picada": {"icon": "🥩", "cat": "Carnicería y Pescadería"},
+    "Leche": {"icon": "🥛", "cat": "Lácteos y Huevos"},
+    "Huevos": {"icon": "🥚", "cat": "Lácteos y Huevos"},
+    "Yogures": {"icon": "🥣", "cat": "Lácteos y Huevos"},
+    "Queso": {"icon": "🧀", "cat": "Lácteos y Huevos"},
+    "Pan": {"icon": "🥖", "cat": "Panadería y Desayuno"},
+    "Café": {"icon": "☕", "cat": "Panadería y Desayuno"},
+    "Galletas": {"icon": "🍪", "cat": "Panadería y Desayuno"},
+    "Arroz": {"icon": "🍚", "cat": "Despensa"},
+    "Pasta": {"icon": "🍝", "cat": "Despensa"},
+    "Aceite de oliva": {"icon": "🫒", "cat": "Despensa"},
+    "Agua": {"icon": "💧", "cat": "Bebidas"},
+    "Zumo": {"icon": "🧃", "cat": "Bebidas"},
+    "Papel higiénico": {"icon": "🧻", "cat": "Limpieza y Hogar"},
+    "Detergente": {"icon": "🧼", "cat": "Limpieza y Hogar"},
+}
 
-if "todas" not in st.session_state:
-    leer_google()
-if "comprando" not in st.session_state:
-    st.session_state.comprando = False
+EMOJIS_SUGERIDOS = [
+    "🍎", "🍌", "🍊", "🍋", "🍓", "🍇", "🍉", "🥑", "🍅", "🥕", "🥔", "🧅", "🥦", "🥬",
+    "🍗", "🥩", "🥓", "🐟", "🦐", "🥚", "🥛", "🧀", "🧈", "🥖", "🥐", "🍞", "🍪", "🍫",
+    "☕", "🍚", "🍝", "🥫", "🫒", "🧂", "💧", "🧃", "🥤", "🍷", "🍺", "🧻", "🧼", "🧽",
+    "🧹", "🧴", "🪥", "🐾", "🛒", "📦"
+]
+
+def guess_emoji(name):
+    n = name.lower()
+    mapping = {
+        "manzana": "🍎", "plátano": "🍌", "platano": "🍌", "naranja": "🍊", "limón": "🍋", "limon": "🍋",
+        "fresa": "🍓", "uva": "🍇", "sandía": "🍉", "sandia": "🍉", "aguacate": "🥑", "tomate": "🍅",
+        "zanahoria": "🥕", "patata": "🥔", "cebolla": "🧅", "brócoli": "🥦", "brocoli": "🥦", "lechuga": "🥬",
+        "pollo": "🍗", "carne": "🥩", "jamón": "🥓", "jamon": "🥓", "pescado": "🐟", "salmón": "🐟", "salmon": "🐟",
+        "gamba": "🦐", "huevo": "🥚", "leche": "🥛", "queso": "🧀", "mantequilla": "🧈", "pan": "🥖",
+        "croissant": "🥐", "galleta": "🍪", "chocolate": "🍫", "café": "☕", "cafe": "☕", "arroz": "🍚",
+        "pasta": "🍝", "macarron": "🍝", "espagueti": "🍝", "aceite": "🫒", "sal": "🧂", "agua": "💧",
+        "zumo": "🧃", "refresco": "🥤", "vino": "🍷", "cerveza": "🍺", "papel": "🧻", "jabón": "🧼", "jabon": "🧼",
+        "detergente": "🧼", "esponja": "🧽", "escoba": "🧹", "champú": "🧴", "champu": "🧴", "gel": "🧴",
+        "cepillo": "🪥", "perro": "🐾", "gato": "🐾"
+    }
+    for k, v in mapping.items():
+        if k in n:
+            return v
+    return "🛒"
+
+def load_data():
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if "lists" in data and "catalog" in data:
+                    return data
+        except Exception:
+            pass
+    return {
+        "active_list": "Supermercado",
+        "lists": {
+            "Supermercado": {
+                "Leche": {"qty": 2, "checked": False},
+                "Huevos": {"qty": 1, "checked": False},
+                "Pan": {"qty": 1, "checked": False},
+                "Manzanas": {"qty": 4, "checked": False},
+            },
+            "Frutería": {
+                "Plátanos": {"qty": 6, "checked": False},
+                "Tomates": {"qty": 4, "checked": False},
+            }
+        },
+        "catalog": CATALOGO_INICIAL.copy()
+    }
+
+def save_data():
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(st.session_state.app_data, f, ensure_ascii=False, indent=2)
+
+if "app_data" not in st.session_state:
+    st.session_state.app_data = load_data()
 if "vista" not in st.session_state:
-    st.session_state.vista = "Lista"
-if "lista_activa" not in st.session_state:
-    st.session_state.lista_activa = st.session_state.listas[0]
-if st.session_state.lista_activa not in st.session_state.listas:
-    st.session_state.lista_activa = st.session_state.listas[0]
+    st.session_state.vista = "lista"  # "lista" o "catalogo"
+if "modo_compra" not in st.session_state:
+    st.session_state.modo_compra = False
+if "display_mode" not in st.session_state:
+    st.session_state.display_mode = "lista"  # "lista" o "iconos"
+if "group_by_cat" not in st.session_state:
+    st.session_state.group_by_cat = False
+if "show_add_panel" not in st.session_state:
+    st.session_state.show_add_panel = False
 
-if "siguiente_lista" in st.session_state:
-    st.session_state.lista_activa = st.session_state.pop("siguiente_lista")
+data = st.session_state.app_data
+active_list_name = data["active_list"]
+if active_list_name not in data["lists"]:
+    active_list_name = list(data["lists"].keys())[0]
+    data["active_list"] = active_list_name
+active_items = data["lists"][active_list_name]
+catalog = data["catalog"]
 
-def sync_pendiente(forzar=False):
-    ahora = time.time()
-    ultimo = st.session_state.get("ultimo_guardado", 0)
-    if st.session_state.get("pendiente_listas") and (forzar or (ahora - ultimo > 5)):
-        conn.update(worksheet="ListaActual", data=st.session_state.todas)
-        st.session_state.pendiente_listas = False
-        st.session_state.ultimo_guardado = ahora
-    if st.session_state.get("pendiente_cat") and (forzar or (ahora - ultimo > 5)):
-        conn.update(worksheet="Catalogo", data=st.session_state.cat)
-        st.session_state.pendiente_cat = False
-        st.session_state.ultimo_guardado = ahora
+# --- BARRA SUPERIOR ---
+c_tab1, c_tab2, c_edit, c_menu = st.columns([1.35, 1.15, 1.65, 0.55], vertical_alignment="center")
 
-def save_listas(df, urgente=False):
-    st.session_state.todas = df
-    st.session_state.pendiente_listas = True
-    sync_pendiente(forzar=urgente)
-
-def save_cat(df, urgente=False):
-    st.session_state.cat = df
-    st.session_state.pendiente_cat = True
-    sync_pendiente(forzar=urgente)
-
-def add_item(prod, cat, cant, l_act, urgente=False):
-    pf, cf, cn = prod.strip().capitalize(), cat.strip().capitalize(), parse_cant(cant)
-    df = st.session_state.todas.copy()
-    m = (df["nombre_lista"] == l_act) & (df["producto"].str.lower() == pf.lower())
-    if m.any():
-        i = df[m].index[0]
-        df.at[i, "cantidad"] = parse_cant(df.at[i, "cantidad"]) + cn
-        df.at[i, "en_carrito"] = False
-    else:
-        df = pd.concat([df, pd.DataFrame([{"producto": pf, "categoria": cf, "cantidad": cn, "en_carrito": False, "nombre_lista": l_act}])], ignore_index=True)
-    save_listas(df, urgente=urgente)
-    cdf = st.session_state.cat.copy()
-    mc = cdf["producto"].str.lower() == pf.lower()
-    if mc.any():
-        ic = cdf[mc].index[0]
-        cdf.at[ic, "veces_comprado"] += 1
-        cdf.at[ic, "categoria"] = cf
-    else:
-        cdf = pd.concat([cdf, pd.DataFrame([{"producto": pf, "categoria": cf, "veces_comprado": 1}])], ignore_index=True)
-    save_cat(cdf, urgente=urgente)
-
-def mod_cant(idx, delta):
-    df = st.session_state.todas.copy()
-    nc = parse_cant(df.at[idx, "cantidad"]) + delta
-    df = df.drop(index=idx).reset_index(drop=True) if nc <= 0 else df.assign(cantidad=df["cantidad"].mask(df.index == idx, nc))
-    save_listas(df, urgente=False)
-
-@st.dialog("Añadir a la lista")
-def modal_add(l_act):
-    cat_df = st.session_state.cat
-    t1, t2 = st.tabs(["Habituales", "Producto nuevo"])
-    with t1:
-        ops, mp = ["Elige un producto..."], {}
-        for _, r in cat_df.sort_values(by=["categoria", "veces_comprado", "producto"], ascending=[True, False, True]).iterrows():
-            et = f"{get_ico(r['producto'])} [{r['categoria']}] {r['producto']} (x{r['veces_comprado']})"
-            ops.append(et)
-            mp[et] = (r["producto"], r["categoria"])
-        s = st.selectbox("Producto:", ops)
-        ch = st.number_input("Cantidad:", min_value=1, value=1, key="ch")
-        if st.button("Añadir", type="primary", width="stretch") and s != "Elige un producto...":
-            add_item(mp[s][0], mp[s][1], ch, l_act, urgente=True)
-            st.rerun()
-    with t2:
-        cs = sorted(list(set(cat_df["categoria"].dropna().tolist() + ["Frutería", "Lácteos", "Limpieza", "Despensa", "Carnicería", "Panadería"])))
-        pn = st.text_input("Producto:", placeholder="Ej. Aguacates")
-        cn = st.number_input("Cantidad:", min_value=1, value=1, key="cn")
-        c_sel = st.selectbox("Categoría:", cs)
-        c_new = st.text_input("O nueva categoría:")
-        if st.button("Guardar", type="primary", width="stretch") and pn.strip():
-            add_item(pn, c_new.strip() or c_sel, cn, l_act, urgente=True)
-            st.rerun()
-
-@st.dialog("Editar producto")
-def modal_edit(idx, row):
-    todas = st.session_state.todas
-    nn = st.text_input("Producto:", value=row["producto"])
-    nc = st.text_input("Categoría:", value=row["categoria"])
-    b1, b2 = st.columns(2)
-    if b1.button("Guardar", type="primary", width="stretch"):
-        todas.at[idx, "producto"], todas.at[idx, "categoria"] = nn.strip().capitalize(), nc.strip().capitalize()
-        save_listas(todas, urgente=True)
-        st.rerun()
-    if b2.button("Eliminar", width="stretch"):
-        save_listas(todas.drop(index=idx).reset_index(drop=True), urgente=True)
-        st.rerun()
-
-def render_grid_qty(cant_val, key_prefix, on_minus, on_plus):
-    c_m, c_q, c_p = st.columns([1, 1, 1])
-    with c_m:
-        st.markdown('<span class="qty-grid-marker"></span>', unsafe_allow_html=True)
-        if st.button("−", key=f"{key_prefix}_m", width="stretch"):
-            on_minus()
-            st.rerun()
-    with c_q:
-        st.markdown(f'<div class="grid-qty-box">{cant_val}</div>', unsafe_allow_html=True)
-    with c_p:
-        if st.button("+", key=f"{key_prefix}_p", width="stretch"):
-            on_plus()
-            st.rerun()
-
-def render_flat_product_row(producto, cant_val, key_prefix, on_minus, on_plus, on_edit=None, on_add_new=None):
-    """Fila de producto sin columnas anidadas: 5 celdas planas colocadas con CSS Grid."""
-    c1, c2, c3, c4, c5 = st.columns([1, 1, 1, 1, 1])
-    with c1:
-        st.markdown(f'<span class="flat-item-marker"></span><div class="flat-ico">{get_ico(producto)}</div>', unsafe_allow_html=True)
-    with c2:
-        if on_edit is not None:
-            if st.button(producto, key=f"{key_prefix}_nm", width="stretch"):
-                on_edit()
-        else:
-            st.markdown(f'<div class="flat-name-static">{producto}</div>', unsafe_allow_html=True)
-    if cant_val > 0:
-        with c3:
-            if st.button("−", key=f"{key_prefix}_m", width="stretch"):
-                on_minus()
-                st.rerun()
-        with c4:
-            st.markdown(f'<div class="flat-qty-val">{cant_val}</div>', unsafe_allow_html=True)
-        with c5:
-            if st.button("+", key=f"{key_prefix}_p", width="stretch"):
-                on_plus()
-                st.rerun()
-    else:
-        with c3:
-            st.markdown('<span class="flat-add-btn-marker"></span>', unsafe_allow_html=True)
-            if st.button("+ Añadir", key=f"{key_prefix}_add", width="stretch"):
-                on_add_new()
-                st.rerun()
-
-todas, cat_df = st.session_state.todas, st.session_state.cat
-l_act = st.session_state.lista_activa
-
-# BARRA SUPERIOR ÚNICA: [Lista activa] | [Catálogo] | [Gestionar listas ▾] | [⊞]
-col_t_lista, col_t_cat, col_t_gest, col_t_view = st.columns([1.35, 1.15, 1.65, 0.55])
-
-with col_t_lista:
-    marca_l = "top-bar-marker tab-active-marker" if st.session_state.vista != "Catalogo" else "top-bar-marker"
-    st.markdown(f'<span class="{marca_l}"></span>', unsafe_allow_html=True)
-    if st.button(l_act, width="stretch", key="tab_btn_lista"):
-        st.session_state.vista = "Lista"
-        st.rerun()
-
-with col_t_cat:
-    if st.session_state.vista == "Catalogo":
+with c_tab1:
+    st.markdown('<span class="top-bar-marker"></span>', unsafe_allow_html=True)
+    if st.session_state.vista == "lista":
         st.markdown('<span class="tab-active-marker"></span>', unsafe_allow_html=True)
-    if st.button("Catálogo", width="stretch", key="tab_btn_cat"):
-        st.session_state.vista = "Catalogo"
+    if st.button(f"{active_list_name}", key="nav_lista", use_container_width=True):
+        st.session_state.vista = "lista"
         st.rerun()
 
-with col_t_gest:
-    with st.popover("Gestionar listas", width="stretch"):
-        sel_l = st.selectbox(
-            "Cambiar lista activa:",
-            st.session_state.listas,
-            index=st.session_state.listas.index(l_act),
-            key="pop_sel_lista"
-        )
-        if sel_l != l_act:
-            st.session_state.siguiente_lista = sel_l
-            st.rerun()
+with c_tab2:
+    if st.session_state.vista == "catalogo":
+        st.markdown('<span class="tab-active-marker"></span>', unsafe_allow_html=True)
+    if st.button("Catálogo", key="nav_catalogo", use_container_width=True):
+        st.session_state.vista = "catalogo"
+        st.session_state.modo_compra = False
+        st.rerun()
 
-        st.divider()
-        nn = st.text_input("Nueva lista:", placeholder="Ej. Mercadona", key="pop_nn")
-        if st.button("Crear lista", type="primary", width="stretch", key="pop_btn_crear") and nn.strip():
-            nl = nn.strip().capitalize()
-            st.session_state.listas = sorted(list(set(st.session_state.listas + [nl])))
-            st.session_state.siguiente_lista = nl
-            st.rerun()
-
-        st.divider()
-        nc = st.text_input("Duplicar actual como:", value=f"{l_act} (Copia)", key="pop_nc")
-        if st.button("Duplicar lista", width="stretch", key="pop_btn_dup") and nc.strip():
-            dl = nc.strip().capitalize()
-            orig = todas[todas["nombre_lista"] == l_act].copy()
-            if not orig.empty:
-                orig["nombre_lista"], orig["en_carrito"] = dl, False
-                save_listas(pd.concat([todas[todas["nombre_lista"] != dl], orig], ignore_index=True), urgente=True)
-            st.session_state.listas = sorted(list(set(st.session_state.listas + [dl])))
-            st.session_state.siguiente_lista = dl
-            st.rerun()
-
-        st.divider()
-        if st.button("Cargar Top 15 habituales", width="stretch", key="pop_top15") and not cat_df.empty:
-            top = cat_df.sort_values(by=["veces_comprado", "producto"], ascending=[False, True]).head(15)
-            df_tmp = st.session_state.todas.copy()
-            for _, r in top.iterrows():
-                pf, cf = r["producto"], r["categoria"]
-                m = (df_tmp["nombre_lista"] == l_act) & (df_tmp["producto"].str.lower() == pf.lower())
-                if not m.any():
-                    df_tmp = pd.concat([df_tmp, pd.DataFrame([{"producto": pf, "categoria": cf, "cantidad": 1, "en_carrito": False, "nombre_lista": l_act}])], ignore_index=True)
-            save_listas(df_tmp, urgente=True)
-            st.rerun()
-
-        if st.button(f"Vaciar '{l_act}'", width="stretch", key="pop_vaciar"):
-            save_listas(todas[todas["nombre_lista"] != l_act].reset_index(drop=True), urgente=True)
-            st.rerun()
-
-        if len(st.session_state.listas) > 1:
-            if st.button(f"Eliminar '{l_act}'", width="stretch", key="pop_elim"):
-                save_listas(todas[todas["nombre_lista"] != l_act].reset_index(drop=True), urgente=True)
-                st.session_state.listas.remove(l_act)
-                st.session_state.siguiente_lista = st.session_state.listas[0]
+with c_edit:
+    with st.popover("Editar listas", use_container_width=True):
+        st.markdown("**Cambiar lista activa**")
+        for lname in list(data["lists"].keys()):
+            is_act = (lname == active_list_name)
+            label_btn = f"✓ {lname}" if is_act else lname
+            if st.button(label_btn, key=f"sel_list_{lname}", use_container_width=True):
+                data["active_list"] = lname
+                st.session_state.vista = "lista"
+                save_data()
                 st.rerun()
 
         st.divider()
-        if st.button("Sincronizar Drive", width="stretch", key="pop_sync"):
-            sync_pendiente(forzar=True)
-            leer_google()
-            st.toast("Sincronizado con Drive")
-            st.rerun()
+        st.markdown("**Nueva lista**")
+        new_lname = st.text_input("Nombre de la lista", key="new_list_input", placeholder="Ej. Mercadona", label_visibility="collapsed")
+        if st.button("Crear lista", key="create_list_btn", use_container_width=True):
+            clean = new_lname.strip()
+            if clean and clean not in data["lists"]:
+                data["lists"][clean] = {}
+                data["active_list"] = clean
+                st.session_state.vista = "lista"
+                save_data()
+                st.rerun()
 
-es_iconos = st.session_state.get("modo_iconos", False)
-icono_toggle = "☰" if es_iconos else "⊞"
-ayuda_toggle = "Vista lista" if es_iconos else "Vista iconos"
-with col_t_view:
-    if st.button(icono_toggle, help=ayuda_toggle, width="stretch", key="btn_toggle_view"):
-        st.session_state.modo_iconos = not es_iconos
-        st.rerun()
-
-ldf = todas[todas["nombre_lista"] == l_act].copy()
-pend = ldf[~ldf["en_carrito"]] if not ldf.empty else pd.DataFrame()
-comp = ldf[ldf["en_carrito"]] if not ldf.empty else pd.DataFrame()
-
-# ==========================================
-# VISTA 1: LISTA ACTUAL
-# ==========================================
-if st.session_state.vista != "Catalogo":
-    b_add, b_comp = st.columns([1.35, 0.9])
-    with b_add:
-        st.markdown('<span class="act-row btn-add-marker"></span>', unsafe_allow_html=True)
-        if st.button("Añadir productos", key="b_add_top"):
-            modal_add(l_act)
-
-    with b_comp:
-        if st.button(
-            "Comprando",
-            type="primary" if st.session_state.comprando else "secondary",
-            width="stretch",
-            key="b_comp_top"
-        ):
-            st.session_state.comprando = not st.session_state.comprando
-            st.rerun()
-
-    estado_sync = " · Guardando..." if st.session_state.get("pendiente_listas") else ""
-    st.markdown(f'<div class="carrito-badge">En carrito: {len(comp)} / {len(ldf)}{estado_sync}</div>', unsafe_allow_html=True)
-
-    if ldf.empty:
-        st.info("Lista vacía. Pulsa + Añadir productos arriba.")
-    else:
-        for cat in sorted(pend["categoria"].unique()):
-            st.markdown(f'<div class="cat-header">{cat}</div>', unsafe_allow_html=True)
-            ic = pend[pend["categoria"] == cat].sort_values(by="producto")
-            if es_iconos:
-                rows_list = list(ic.iterrows())
-                for start in range(0, len(rows_list), 2):
-                    cols = st.columns(2)
-                    for offset in range(2):
-                        if start + offset < len(rows_list):
-                            idx, r = rows_list[start + offset]
-                            with cols[offset]:
-                                st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
-                                st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
-                                if st.session_state.comprando:
-                                    if st.button(f"Coger ({r['cantidad']})", key=f"c_{idx}", width="stretch"):
-                                        todas.at[idx, "en_carrito"] = True
-                                        save_listas(todas, urgente=False)
-                                        st.rerun()
-                                else:
-                                    render_grid_qty(
-                                        r["cantidad"],
-                                        f"ic_{idx}",
-                                        lambda i=idx: mod_cant(i, -1),
-                                        lambda i=idx: mod_cant(i, 1)
-                                    )
-            else:
-                for idx, r in ic.iterrows():
-                    if st.session_state.comprando:
-                        if st.checkbox(f"{get_ico(r['producto'])} **{r['producto']}** ({r['cantidad']})", key=f"k_{idx}"):
-                            todas.at[idx, "en_carrito"] = True
-                            save_listas(todas, urgente=False)
-                            st.rerun()
-                    else:
-                        render_flat_product_row(
-                            producto=r["producto"],
-                            cant_val=r["cantidad"],
-                            key_prefix=f"ls_{idx}",
-                            on_minus=lambda i=idx: mod_cant(i, -1),
-                            on_plus=lambda i=idx: mod_cant(i, 1),
-                            on_edit=lambda i=idx, row=r: modal_edit(i, row)
-                        )
-
-        if not comp.empty:
-            st.write("")
-            with st.expander(f"En el carrito ({len(comp)})", expanded=st.session_state.comprando):
-                for idx, r in comp.iterrows():
-                    if not st.checkbox(f"{get_ico(r['producto'])} ~~{r['producto']} ({r['cantidad']})~~", value=True, key=f"u_{idx}"):
-                        todas.at[idx, "en_carrito"] = False
-                        save_listas(todas, urgente=False)
-                        st.rerun()
-                if st.button("Finalizar compra (Limpiar tachados)", type="primary", width="stretch"):
-                    save_listas(todas[~((todas["nombre_lista"] == l_act) & (todas["en_carrito"]))].reset_index(drop=True), urgente=True)
+        st.divider()
+        st.markdown(f"**Lista actual: {active_list_name}**")
+        ren_lname = st.text_input("Renombrar", value=active_list_name, key="ren_list_input", label_visibility="collapsed")
+        c_r1, c_r2 = st.columns(2)
+        with c_r1:
+            if st.button("Renombrar", key="ren_list_btn", use_container_width=True):
+                clean = ren_lname.strip()
+                if clean and clean != active_list_name and clean not in data["lists"]:
+                    data["lists"][clean] = data["lists"].pop(active_list_name)
+                    data["active_list"] = clean
+                    save_data()
+                    st.rerun()
+        with c_r2:
+            if len(data["lists"]) > 1:
+                if st.button("Eliminar", key="del_list_btn", use_container_width=True):
+                    del data["lists"][active_list_name]
+                    data["active_list"] = list(data["lists"].keys())[0]
+                    save_data()
                     st.rerun()
 
-# ==========================================
-# VISTA 2: CATÁLOGO
-# ==========================================
-else:
-    st.markdown(f'<div class="carrito-badge">Añadiendo a: <b>{l_act}</b></div>', unsafe_allow_html=True)
-    for cat in sorted(cat_df["categoria"].unique()):
-        st.markdown(f'<div class="cat-header">{cat}</div>', unsafe_allow_html=True)
-        ic = cat_df[cat_df["categoria"] == cat].sort_values(by=["veces_comprado", "producto"], ascending=[False, True])
-        if es_iconos:
-            rows_list = list(ic.iterrows())
-            for start in range(0, len(rows_list), 2):
-                cols = st.columns(2)
-                for offset in range(2):
-                    if start + offset < len(rows_list):
-                        idx, r = rows_list[start + offset]
-                        en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
-                        ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                        with cols[offset]:
-                            st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
-                            st.markdown(f'<div class="icon-card"><div class="icon-card-emoji">{get_ico(r["producto"])}</div><div class="icon-card-title">{r["producto"]}</div></div>', unsafe_allow_html=True)
-                            if ca_num > 0:
-                                idx_l = en_l.index[0]
-                                render_grid_qty(
-                                    ca_num,
-                                    f"cic_{idx}",
-                                    lambda i=idx_l: mod_cant(i, -1),
-                                    lambda i=idx_l: mod_cant(i, 1)
-                                )
-                            else:
-                                if st.button("+ Añadir", key=f"cia_{idx}", width="stretch"):
-                                    add_item(r["producto"], cat, 1, l_act, urgente=False)
-                                    st.rerun()
-        else:
-            for idx, r in ic.iterrows():
-                en_l = ldf[ldf["producto"].str.lower() == r["producto"].lower()]
-                ca_num = int(en_l["cantidad"].iloc[0]) if not en_l.empty else 0
-                idx_l = en_l.index[0] if ca_num > 0 else None
-                render_flat_product_row(
-                    producto=r["producto"],
-                    cant_val=ca_num,
-                    key_prefix=f"cls_{idx}",
-                    on_minus=(lambda i=idx_l: mod_cant(i, -1)) if idx_l is not None else None,
-                    on_plus=(lambda i=idx_l: mod_cant(i, 1)) if idx_l is not None else None,
-                    on_add_new=lambda p=r["producto"], c=cat: add_item(p, c, 1, l_act, urgente=False)
-                )
+with c_menu:
+    with st.popover("⋮", use_container_width=True):
+        st.markdown("**Visualización**")
+        is_grid = st.toggle("Modo iconos (cuadrícula)", value=(st.session_state.display_mode == "iconos"), key="tog_grid")
+        new_mode = "iconos" if is_grid else "lista"
+        if new_mode != st.session_state.display_mode:
+            st.session_state.display_mode = new_mode
+            st.rerun()
 
-sync_pendiente(forzar=False)
+        grp = st.toggle("Agrupar por categorías", value=st.session_state.group_by_cat, key="tog_cat")
+        if grp != st.session_state.group_by_cat:
+            st.session_state.group_by_cat = grp
+            st.rerun()
+
+        if st.session_state.vista == "lista" and any(v.get("checked") for v in active_items.values()):
+            st.divider()
+            if st.button("Vaciar comprados", key="clear_checked", use_container_width=True):
+                data["lists"][active_list_name] = {k: v for k, v in active_items.items() if not v.get("checked")}
+                save_data()
+                st.rerun()
+
+# --- FILA DE ACCIONES ---
+if st.session_state.vista == "lista":
+    c_act1, c_act2 = st.columns([1.4, 1], vertical_alignment="center")
+    with c_act1:
+        st.markdown('<span class="act-row"></span><span class="btn-add-marker"></span>', unsafe_allow_html=True)
+        if st.button("Añadir productos", key="btn_toggle_add"):
+            st.session_state.show_add_panel = not st.session_state.show_add_panel
+            st.rerun()
+    with c_act2:
+        btn_label = "Comprando ✓" if st.session_state.modo_compra else "Comprando"
+        btn_type = "primary" if st.session_state.modo_compra else "secondary"
+        if st.button(btn_label, key="btn_modo_compra", type=btn_type):
+            st.session_state.modo_compra = not st.session_state.modo_compra
+            st.rerun()
+else:
+    c_act1, c_act2 = st.columns([1.4, 1], vertical_alignment="center")
+    with c_act1:
+        st.markdown('<span class="act-row"></span><span class="btn-add-marker"></span>', unsafe_allow_html=True)
+        if st.button("Nuevo en catálogo", key="btn_toggle_add_cat"):
+            st.session_state.show_add_panel = not st.session_state.show_add_panel
+            st.rerun()
+    with c_act2:
+        st.empty()
+
+# --- PANEL AÑADIR PRODUCTO ---
+if st.session_state.show_add_panel:
+    with st.container(border=True):
+        c_in1, c_in2 = st.columns([2, 1])
+        with c_in1:
+            prod_input = st.text_input("Producto", placeholder="Ej. Aguacates", key="add_prod_name", label_visibility="collapsed")
+        with c_in2:
+            if st.session_state.vista == "lista":
+                prod_qty = st.number_input("Cant.", min_value=1, value=1, step=1, key="add_prod_qty", label_visibility="collapsed")
+            else:
+                prod_qty = 1
+
+        c_cat, c_ico = st.columns([1.4, 1])
+        with c_cat:
+            default_cat = "Otros"
+            if prod_input.strip():
+                for cname, cinfo in catalog.items():
+                    if cname.lower() == prod_input.strip().lower():
+                        default_cat = cinfo["cat"]
+                        break
+            cat_sel = st.selectbox("Categoría", CATEGORIAS, index=CATEGORIAS.index(default_cat), key="add_prod_cat", label_visibility="collapsed")
+        with c_ico:
+            suggested = guess_emoji(prod_input) if prod_input.strip() else "🛒"
+            if prod_input.strip():
+                for cname, cinfo in catalog.items():
+                    if cname.lower() == prod_input.strip().lower():
+                        suggested = cinfo["icon"]
+                        break
+            emoji_list = [suggested] + [e for e in EMOJIS_SUGERIDOS if e != suggested]
+            ico_sel = st.selectbox("Icono", emoji_list, key="add_prod_ico", label_visibility="collapsed")
+
+        c_b1, c_b2 = st.columns(2)
+        with c_b1:
+            if st.button("Guardar", type="primary", use_container_width=True, key="save_new_prod"):
+                clean_p = prod_input.strip()
+                if clean_p:
+                    matched_name = clean_p
+                    for cname in catalog.keys():
+                        if cname.lower() == clean_p.lower():
+                            matched_name = cname
+                            break
+                    if matched_name not in catalog:
+                        catalog[matched_name] = {"icon": ico_sel, "cat": cat_sel}
+                    else:
+                        catalog[matched_name]["icon"] = ico_sel
+                        catalog[matched_name]["cat"] = cat_sel
+
+                    if st.session_state.vista == "lista":
+                        if matched_name in active_items:
+                            active_items[matched_name]["qty"] += int(prod_qty)
+                            active_items[matched_name]["checked"] = False
+                        else:
+                            active_items[matched_name] = {"qty": int(prod_qty), "checked": False}
+                    save_data()
+                    st.session_state.show_add_panel = False
+                    st.rerun()
+        with c_b2:
+            if st.button("Cancelar", use_container_width=True, key="cancel_new_prod"):
+                st.session_state.show_add_panel = False
+                st.rerun()
+
+def slugify(text):
+    return re.sub(r'[^a-zA-Z0-9]', '_', text)
+
+def render_product_list_mode(items_dict, is_catalog=False):
+    for name, info in items_dict.items():
+        skey = slugify(name)
+        meta = catalog.get(name, {"icon": "🛒", "cat": "Otros"})
+        icon = meta["icon"]
+        checked = info.get("checked", False) if not is_catalog else False
+        qty = info.get("qty", 1) if not is_catalog else active_items.get(name, {}).get("qty", 0)
+
+        # 5 celdas planas para cuadrícula CSS directa (sin columnas anidadas)
+        c1, c2, c3, c4, c5 = st.columns([1, 3, 1, 1, 1], vertical_alignment="center")
+
+        with c1:
+            st.markdown(f'<span class="flat-item-marker"></span><div class="flat-ico">{icon}</div>', unsafe_allow_html=True)
+
+        with c2:
+            if not is_catalog and st.session_state.modo_compra:
+                if st.button(name, key=f"chk_{skey}", use_container_width=True):
+                    active_items[name]["checked"] = not checked
+                    save_data()
+                    st.rerun()
+            else:
+                st.markdown(f'<div class="flat-name-static">{name}</div>', unsafe_allow_html=True)
+
+        with c3:
+            if st.button("−", key=f"dec_{'cat' if is_catalog else 'lst'}_{skey}"):
+                if is_catalog:
+                    if name in active_items:
+                        if active_items[name]["qty"] > 1:
+                            active_items[name]["qty"] -= 1
+                        else:
+                            del active_items[name]
+                        save_data()
+                        st.rerun()
+                else:
+                    if qty > 1:
+                        active_items[name]["qty"] -= 1
+                    else:
+                        del active_items[name]
+                    save_data()
+                    st.rerun()
+
+        with c4:
+            st.markdown(f'<div class="flat-qty-val">{qty}</div>', unsafe_allow_html=True)
+
+        with c5:
+            if st.button("+", key=f"inc_{'cat' if is_catalog else 'lst'}_{skey}"):
+                if is_catalog:
+                    if name in active_items:
+                        active_items[name]["qty"] += 1
+                    else:
+                        active_items[name] = {"qty": 1, "checked": False}
+                else:
+                    active_items[name]["qty"] += 1
+                save_data()
+                st.rerun()
+
+def render_product_grid_mode(items_dict, is_catalog=False):
+    names = list(items_dict.keys())
+    for i in range(0, len(names), 2):
+        cols = st.columns(2, vertical_alignment="top")
+        for j in range(2):
+            if i + j < len(names):
+                name = names[i + j]
+                skey = slugify(name)
+                info = items_dict[name]
+                meta = catalog.get(name, {"icon": "🛒", "cat": "Otros"})
+                icon = meta["icon"]
+                checked = info.get("checked", False) if not is_catalog else False
+                qty = info.get("qty", 1) if not is_catalog else active_items.get(name, {}).get("qty", 0)
+                opacity_style = "opacity: 0.45;" if checked else ""
+
+                with cols[j]:
+                    if j == 0:
+                        st.markdown('<span class="grid-row"></span>', unsafe_allow_html=True)
+                    st.markdown(
+                        f'<div class="icon-card" style="{opacity_style}">'
+                        f'<div class="icon-card-emoji">{icon}</div>'
+                        f'<div class="icon-card-title">{name}</div>'
+                        f'</div>',
+                        unsafe_allow_html=True
+                    )
+                    if not is_catalog and st.session_state.modo_compra:
+                        lbl = "En carrito ✓" if checked else "Marcar"
+                        if st.button(lbl, key=f"gchk_{skey}", use_container_width=True):
+                            active_items[name]["checked"] = not checked
+                            save_data()
+                            st.rerun()
+                    else:
+                        qc1, qc2, qc3 = st.columns([1, 1, 1], vertical_alignment="center")
+                        with qc1:
+                            st.markdown('<span class="qty-grid-marker"></span>', unsafe_allow_html=True)
+                            if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                                if is_catalog:
+                                    if name in active_items:
+                                        if active_items[name]["qty"] > 1:
+                                            active_items[name]["qty"] -= 1
+                                        else:
+                                            del active_items[name]
+                                        save_data()
+                                        st.rerun()
+                                else:
+                                    if qty > 1:
+                                        active_items[name]["qty"] -= 1
+                                    else:
+                                        del active_items[name]
+                                    save_data()
+                                    st.rerun()
+                        with qc2:
+                            st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
+                        with qc3:
+                            if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}", use_container_width=True):
+                                if is_catalog:
+                                    if name in active_items:
+                                        active_items[name]["qty"] += 1
+                                    else:
+                                        active_items[name] = {"qty": 1, "checked": False}
+                                else:
+                                    active_items[name]["qty"] += 1
+                                save_data()
+                                st.rerun()
+
+def render_items(items_dict, is_catalog=False):
+    if not items_dict:
+        st.info("No hay productos aquí todavía.")
+        return
+
+    if st.session_state.group_by_cat:
+        grouped = {c: {} for c in CATEGORIAS}
+        for name, info in items_dict.items():
+            cat = catalog.get(name, {}).get("cat", "Otros")
+            if cat not in grouped:
+                grouped[cat] = {}
+            grouped[cat][name] = info
+
+        for cat in CATEGORIAS:
+            if grouped[cat]:
+                st.markdown(f'<div class="cat-header">{cat}</div>', unsafe_allow_html=True)
+                if st.session_state.display_mode == "lista":
+                    render_product_list_mode(grouped[cat], is_catalog=is_catalog)
+                else:
+                    render_product_grid_mode(grouped[cat], is_catalog=is_catalog)
+    else:
+        if st.session_state.display_mode == "lista":
+            render_product_list_mode(items_dict, is_catalog=is_catalog)
+        else:
+            render_product_grid_mode(items_dict, is_catalog=is_catalog)
+
+# --- RENDERIZADO PRINCIPAL ---
+if st.session_state.vista == "lista":
+    pendientes = {k: v for k, v in active_items.items() if not v.get("checked")}
+    comprados = {k: v for k, v in active_items.items() if v.get("checked")}
+
+    if not active_items:
+        st.info(f"La lista «{active_list_name}» está vacía. Pulsa en «Añadir productos» o ve a «Catálogo».")
+    else:
+        render_items(pendientes, is_catalog=False)
+        if comprados:
+            st.markdown(f'<div class="carrito-badge">En el carrito ({len(comprados)})</div>', unsafe_allow_html=True)
+            render_items(comprados, is_catalog=False)
+else:
+    render_items(catalog, is_catalog=True)
