@@ -17,9 +17,10 @@ section[data-testid="stMain"],
 .block-container {
     width: 100% !important;
     max-width: 100% !important;
-    min-width: 100% !important;
+    min-width: 0 !important;
     box-sizing: border-box !important;
     padding: 0.75rem 0.75rem 1.5rem 0.75rem !important;
+    overflow-x: hidden !important;
 }
 
 [data-testid="stVerticalBlock"],
@@ -27,6 +28,7 @@ section[data-testid="stMain"],
 [data-testid="stLayoutWrapper"] {
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
     box-sizing: border-box !important;
     gap: 0.25rem !important;
 }
@@ -109,54 +111,139 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) > div:nth-child(4) but
 }
 
 /* =====================================================================
-   FILA DE ACCIONES
+   FILA DE ACCIONES (+ Añadir productos | Comprando)
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.act-row) {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    width: 100% !important;
-    margin-top: -0.15rem !important;
-    margin-bottom: 0.15rem !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) max-content !important;
     align-items: center !important;
-    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    margin-top: 0.1rem !important;
+    margin-bottom: 0.15rem !important;
+    padding: 0 !important;
+    gap: 8px !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) { flex: 1.35 1 0% !important; }
-div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) { flex: 0.9 1 0% !important; display: flex; justify-content: flex-end; }
-div[data-testid="stHorizontalBlock"]:has(.act-row) button { height: 2rem !important; min-height: 2rem !important; margin: 0 !important; }
 
-div[data-testid="stColumn"]:has(.btn-add-marker) button {
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) {
+    grid-column: 1 / 2 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) {
+    grid-column: 2 / 3 !important;
+    min-width: 0 !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+}
+
+/* Anular width: 100% de los wrappers internos dentro de act-row */
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stLayoutWrapper"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div [data-testid="stButton"] {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+/* Botón + Añadir productos: texto pegado al círculo verde */
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
+    margin: 0 !important;
+    height: 2rem !important;
+    min-height: 2rem !important;
+    width: auto !important;
+    min-width: 0 !important;
     color: var(--text-color, inherit) !important;
     font-size: 0.86rem !important;
     font-weight: 600 !important;
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: flex-start !important;
     gap: 5px !important;
+    white-space: nowrap !important;
 }
-div[data-testid="stColumn"]:has(.btn-add-marker) button::before {
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button::before {
     content: "+";
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 20px;
     height: 20px;
+    min-width: 20px;
     border-radius: 50%;
     background-color: #2D6A4F;
     color: white;
     font-weight: 700;
     font-size: 0.95rem;
+    line-height: 1;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+}
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button > div,
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button p {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+}
+
+/* Botón Comprando: perfil ajustado exactamente al texto y dentro de la pantalla */
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) button {
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 1.9rem !important;
+    min-height: 1.9rem !important;
+    padding: 0 0.7rem !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+}
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) button > div,
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(2) button p {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
 }
 
 /* =====================================================================
    MODO LISTA SIN COLUMNAS ANIDADAS (ESTRUCTURA PROPIA CON CSS GRID)
-   100% ANCHO PANTALLA | 60PX ALTO | ICONO 60X60 + 12PX + NOMBRE + QTY COMPACTO (96PX)
+   100% ANCHO PANTALLA | 60PX ALTO + ESPACIADO SIMÉTRICO CON LÍNEA CENTRADA
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) {
-    box-sizing: border-box !important;
+    box-sizing: content-box !important;
     display: grid !important;
     grid-template-columns: 60px 12px 32px 32px 32px 1fr !important;
     grid-template-rows: 30px 30px !important;
@@ -166,10 +253,12 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) {
     height: 60px !important;
     min-height: 60px !important;
     max-height: 60px !important;
-    margin: 4px 0 !important;
-    padding: 0 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
     gap: 0 !important;
-    border-bottom: 1px solid rgba(130, 140, 150, 0.2) !important;
+    border-bottom: 1px solid rgba(130, 140, 150, 0.25) !important;
 }
 
 /* Resetear wrappers internos de las 5 celdas planas */
