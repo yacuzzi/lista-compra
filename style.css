@@ -522,8 +522,8 @@ div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) {
     padding: 0 !important;
 }
 
-/* Cada celda de la matriz (tarjeta completa) */
-div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div {
+/* Cada celda de la matriz (tarjeta completa): selecciones estrictas (>) para no pisar el selector interno */
+div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div[data-testid="stColumn"] {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -543,8 +543,8 @@ div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div {
     overflow: hidden !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div > div[data-testid="stVerticalBlock"],
-div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div > div > div[data-testid="stVerticalBlock"] {
+div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div[data-testid="stColumn"] > div > div[data-testid="stVerticalBlock"] {
     width: 100% !important;
     height: 100% !important;
     gap: 0 !important;
@@ -554,9 +554,8 @@ div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div > div > div[
     justify-content: space-between !important;
 }
 
-div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div [data-testid="stElementContainer"],
-div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div [data-testid="stMarkdown"],
-div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div [data-testid="stMarkdownContainer"] {
+div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div[data-testid="stColumn"] > div > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] {
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -610,13 +609,13 @@ div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div [data-testid
 }
 
 /* Botón Marcar / En carrito dentro de la tarjeta */
-div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div [data-testid="stButton"] {
+div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] > div[data-testid="stButton"] {
     width: 92px !important;
     margin: 0 auto !important;
     display: flex !important;
     justify-content: center !important;
 }
-div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div [data-testid="stButton"] button {
+div[data-testid="stHorizontalBlock"]:has(.icon-matrix-marker) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"] > div[data-testid="stButton"] button {
     width: 92px !important;
     height: 24px !important;
     min-height: 24px !important;
@@ -649,6 +648,7 @@ div[data-testid="stHorizontalBlock"]:has(.qty-grid-marker) > div {
     flex: 1 1 0% !important;
     width: 30px !important;
     min-width: 0 !important;
+    height: 22px !important;
     padding: 0 !important;
     margin: 0 !important;
     display: flex !important;
