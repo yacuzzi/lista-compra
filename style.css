@@ -42,8 +42,7 @@ div[data-testid="stElementContainer"]:has(.top-bar-marker),
 div[data-testid="stElementContainer"]:has(.tab-active-marker),
 div[data-testid="stElementContainer"]:has(.act-row),
 div[data-testid="stElementContainer"]:has(.btn-add-marker),
-div[data-testid="stElementContainer"]:has(.flat-item-marker),
-div[data-testid="stElementContainer"]:has(.grid-qty-marker) {
+div[data-testid="stElementContainer"]:has(.flat-item-marker) {
     display: none !important;
 }
 
@@ -646,23 +645,10 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
 
 /* =====================================================================
    AJUSTE DEL SELECTOR DE CANTIDAD EN MODO CUADRÍCULA
-   Medida exterior exacta: 75 x 25 px. Tres columnas de 25 px en una sola línea.
+   Medida exterior: 75 x 25 px. Tres columnas de 25 px en una sola línea.
    ===================================================================== */
-
-/* La tarjeta conserva su tamaño; sus elementos internos no deben encogerla. */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) {
-    width: 106px !important;
-    min-width: 106px !important;
-    max-width: 106px !important;
-    height: 166px !important;
-    min-height: 166px !important;
-    max-height: 166px !important;
-    box-sizing: border-box !important;
-}
-
-/* Contenedor exterior del selector: 75 x 25 px en grid de 3 columnas de 25 px */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker),
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) {
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker),
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) {
     display: grid !important;
     grid-template-columns: 25px 25px 25px !important;
     grid-template-rows: 23px !important;
@@ -685,9 +671,15 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     overflow: hidden !important;
 }
 
-/* Cada una de las tres columnas ocupa exactamente 25 px de ancho y 23 px interiores */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div,
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div {
+/* Ocultar el nodo hermano del marcador para que no desplace las columnas */
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > [data-testid="stElementContainer"]:has(.grid-qty-marker),
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > [data-testid="stElementContainer"]:has(.grid-qty-marker) {
+    display: none !important;
+}
+
+/* Todas las columnas hijas de este bloque: 25 x 23 px sin salto de línea */
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div:not([data-testid="stElementContainer"]),
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div:not([data-testid="stElementContainer"]) {
     display: flex !important;
     flex: none !important;
     width: 25px !important;
@@ -701,38 +693,22 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     box-sizing: border-box !important;
     align-items: center !important;
     justify-content: center !important;
+    overflow: hidden !important;
 }
 
-/* Posicionamiento explícito de cada celda para impedir cualquier salto de línea */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div:nth-of-type(1),
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div:nth-of-type(1) {
-    grid-column: 1 / 2 !important;
-    grid-row: 1 / 2 !important;
-}
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div:nth-of-type(2),
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div:nth-of-type(2) {
-    grid-column: 2 / 3 !important;
-    grid-row: 1 / 2 !important;
-}
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) > div:nth-of-type(3),
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) > div:nth-of-type(3) {
-    grid-column: 3 / 4 !important;
-    grid-row: 1 / 2 !important;
-}
-
-/* Wrappers internos de Streamlit a 25 x 23 px sin anchos mínimos */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stVerticalBlock"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stElementContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stLayoutWrapper"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stButton"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkdown"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkdownContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stVerticalBlock"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stElementContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stLayoutWrapper"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stButton"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdown"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdownContainer"] {
+/* Wrappers internos dentro de cada columna */
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stLayoutWrapper"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stButton"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkdown"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) [data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stLayoutWrapper"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stButton"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdown"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) [data-testid="stMarkdownContainer"] {
     width: 25px !important;
     min-width: 25px !important;
     max-width: 25px !important;
@@ -748,9 +724,9 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     justify-content: center !important;
 }
 
-/* Botones menos y más: 25 x 23 px interiores */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button,
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button {
+/* Botones menos y más: 25 x 23 px */
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button,
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -773,12 +749,12 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     color: var(--text-color, inherit) !important;
 }
 
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button > div,
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button div[data-testid="stMarkdownContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button p,
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button > div,
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button div[data-testid="stMarkdownContainer"],
-[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card) div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button p {
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button > div,
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-marker) button p,
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button > div,
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button div[data-testid="stMarkdownContainer"],
+div[data-testid="stHorizontalBlock"]:has(.grid-qty-box) button p {
     margin: 0 !important;
     padding: 0 !important;
     width: 25px !important;
@@ -791,7 +767,7 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     color: var(--text-color, inherit) !important;
 }
 
-/* Valor central: 25 x 23 px interiores */
+/* Cifra central visible (25 x 23 px) sin transformaciones ni recorte */
 .grid-qty-box {
     display: flex !important;
     align-items: center !important;
@@ -808,13 +784,16 @@ div[data-testid="stHorizontalBlock"]:has(.icon-card) > div[data-testid="stColumn
     border-left: 1px solid rgba(130, 140, 150, 0.28) !important;
     border-right: 1px solid rgba(130, 140, 150, 0.28) !important;
     background: rgba(130, 140, 150, 0.1) !important;
-    line-height: 1 !important;
+    color: var(--text-color, inherit) !important;
+    line-height: 23px !important;
     text-align: center !important;
     font-weight: 700 !important;
     font-size: 0.84rem !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
 }
 
-/* El marcador no ocupa espacio visual */
 .grid-qty-marker {
     display: none !important;
 }
