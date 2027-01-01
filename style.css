@@ -48,13 +48,13 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
     gap: 0.15rem !important;
 }
 
-div[data-testid="stElementContainer"]:has(> div > div > .top-bar-marker),
-div[data-testid="stElementContainer"]:has(> div > div > .tab-active-marker),
-div[data-testid="stElementContainer"]:has(> div > div > .act-row),
-div[data-testid="stElementContainer"]:has(> div > div > .btn-add-marker),
-div[data-testid="stElementContainer"]:has(> div > div > .icon-matrix-marker),
-div[data-testid="stElementContainer"]:has(> div > div > .qty-grid-marker),
-div[data-testid="stElementContainer"]:has(> div > div > .flat-item-marker) {
+div[data-testid="stElementContainer"]:has(.top-bar-marker),
+div[data-testid="stElementContainer"]:has(.tab-active-marker),
+div[data-testid="stElementContainer"]:has(.act-row),
+div[data-testid="stElementContainer"]:has(.btn-add-marker),
+div[data-testid="stElementContainer"]:has(.icon-matrix-marker),
+div[data-testid="stElementContainer"]:has(.qty-grid-marker),
+div[data-testid="stElementContainer"]:has(.flat-item-marker) {
     display: none !important;
 }
 
@@ -511,7 +511,9 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(5) b
    MODO ICONOS SIN COLUMNAS EXTERNAS (CONTENEDOR VERTICAL -> CSS GRID)
    3 columnas en móvil (minmax 104px) | Fila 166px | Icono 90x90 | Nombre 28px
    ===================================================================== */
-div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) {
+div[data-testid="stVerticalBlock"]:has(> div > div > .icon-matrix-marker),
+div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker),
+div[data-testid="stVerticalBlock"]:has(> div > div > div > div > .icon-matrix-marker) {
     display: grid !important;
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important;
     grid-auto-rows: 166px !important;
@@ -523,8 +525,7 @@ div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) 
 }
 
 /* Cada celda directa de la matriz (st.container(border=True)) */
-div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) > div[data-testid="stLayoutWrapper"]:has(.icon-card-marker),
-div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) > div[data-testid="stVerticalBlockBorderWrapper"]:has(.icon-card-marker) {
+div[data-testid="stVerticalBlock"]:has(.icon-matrix-marker) > div:has(.icon-card-marker) {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -540,7 +541,7 @@ div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) 
     overflow: hidden !important;
 }
 
-div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) > div:has(.icon-card-marker) [data-testid="stVerticalBlock"] {
+div[data-testid="stVerticalBlock"]:has(.icon-matrix-marker) > div:has(.icon-card-marker) [data-testid="stVerticalBlock"] {
     width: 100% !important;
     height: 100% !important;
     gap: 0 !important;
@@ -596,13 +597,13 @@ div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) 
 }
 
 /* Botón Marcar / En carrito dentro de la tarjeta */
-div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) > div:has(.icon-card-marker) [data-testid="stButton"] {
+div[data-testid="stVerticalBlock"]:has(.icon-matrix-marker) > div:has(.icon-card-marker) [data-testid="stButton"] {
     width: 92px !important;
     margin: 0 auto !important;
     display: flex !important;
     justify-content: center !important;
 }
-div[data-testid="stVerticalBlock"]:has(> div > div > div > .icon-matrix-marker) > div:has(.icon-card-marker) [data-testid="stButton"] button {
+div[data-testid="stVerticalBlock"]:has(.icon-matrix-marker) > div:has(.icon-card-marker) [data-testid="stButton"] button {
     width: 92px !important;
     height: 24px !important;
     min-height: 24px !important;
