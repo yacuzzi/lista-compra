@@ -465,7 +465,6 @@ def generar_items_inteligente(data_obj, usuario):
         user_hist = data_obj.get("history", [])
 
     if not user_hist:
-        # Si no hay historial aún, sugerir los 12 productos básicos más habituales del catálogo
         basicos = list(data_obj.get("catalog", {}).keys())[:12]
         return {p: {"qty": 1, "checked": False} for p in basicos}
 
@@ -555,7 +554,7 @@ if "group_by_cat" not in st.session_state:
 if "show_add_panel" not in st.session_state:
     st.session_state.show_add_panel = False
 if "list_menu_panel" not in st.session_state:
-    st.session_state.list_menu_panel = None  # None | "new" | "delete" | "top50" | "smart" | "recover"
+    st.session_state.list_menu_panel = None  # None | "new" | "top50" | "smart" | "recover"
 if "confirm_delete_lid" not in st.session_state:
     st.session_state.confirm_delete_lid = None
 
@@ -674,96 +673,99 @@ with c_edit:
                 st.session_state.current_user = None
                 st.rerun()
 
-        # 1. Menú de listas con "+ Nueva lista" primero, edición directa de nombre (teclado al pulsar/mantener) e icono papelera por lista
-        if st.button("➕ Nueva lista", key="btn_open_new_list", use_container_width=True):
-            st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "new" else "new"
-            st.session_state.confirm_delete_lid = None
-            st.rerun()
+        # 1. Desplegable de listas mediante st.expander: cada lista con su propio campo editable y papelera en fila simultáneamente
+        expand_lists = (st.session_state.list_menu_panel == "new") or (st.session_state.confirm_delete_lid is not None)
+        with st.expander(f"📋 {active_list_name}", expanded=expand_lists):
+            # Primera opción: ➕ Nueva lista
+            if st.button("➕ Nueva lista", key="btn_open_new_list", use_container_width=True):
+                st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "new" else "new"
+                st.session_state.confirm_delete_lid = None
+                st.rerun()
 
-        if st.session_state.list_menu_panel == "new":
-            default_new_name = f"Lista {datetime.now().strftime('%d/%m/%y')}"
-            new_lname = st.text_input("Nombre de la nueva lista", value=default_new_name, key="new_list_input")
-            c_nl1, c_nl2 = st.columns(2)
-            with c_nl1:
-                if st.button("Crear", type="primary", key="create_list_btn", use_container_width=True):
-                    clean = new_lname.strip()
-                    if clean:
-                        new_lid = f"L_{uuid.uuid4().hex[:6]}"
-                        data["lists"][new_lid] = {
-                            "name": clean,
-                            "owner": current_user,
-                            "shared_with": [],
-                            "items": {}
-                        }
-                        st.session_state.active_list_id = new_lid
+            if st.session_state.list_menu_panel == "new":
+                default_new_name = f"Lista {datetime.now().strftime('%d/%m/%y')}"
+                new_lname = st.text_input("Nombre de la nueva lista", value=default_new_name, key="new_list_input")
+                c_nl1, c_nl2 = st.columns(2)
+                with c_nl1:
+                    if st.button("Crear", type="primary", key="create_list_btn", use_container_width=True):
+                        clean = new_lname.strip()
+                        if clean:
+                            new_lid = f"L_{uuid.uuid4().hex[:6]}"
+                            data["lists"][new_lid] = {
+                                "name": clean,
+                                "owner": current_user,
+                                "shared_with": [],
+                                "items": {}
+                            }
+                            st.session_state.active_list_id = new_lid
+                            st.session_state.list_menu_panel = None
+                            data["users"][current_user]["ultima_lista_id"] = new_lid
+                            st.session_state.vista = "lista"
+                            save_data(include_users=True)
+                            st.rerun()
+                with c_nl2:
+                    if st.button("Cancelar", key="cancel_new_list_btn", use_container_width=True):
                         st.session_state.list_menu_panel = None
-                        data["users"][current_user]["ultima_lista_id"] = new_lid
-                        st.session_state.vista = "lista"
-                        save_data(include_users=True)
                         st.rerun()
-            with c_nl2:
-                if st.button("Cancelar", key="cancel_new_list_btn", use_container_width=True):
-                    st.session_state.list_menu_panel = None
-                    st.rerun()
 
-        # Listado de listas con selección rápida, campo de texto editable inline (abre teclado al pulsar/mantener) y papelera
-        for lid, linfo in list(user_lists.items()):
-            is_act = (lid == active_lid)
-            l_owner = linfo["owner"]
-            can_del_this = (l_owner == current_user) and (len(user_lists) > 1)
-            shared_badge = f" (de {l_owner})" if l_owner != current_user else ""
+            # Todas las listas en fila simultáneamente: selector + campo editable + papelera
+            for lid, linfo in list(user_lists.items()):
+                is_act = (lid == active_lid)
+                l_owner = linfo["owner"]
+                can_edit_this = (l_owner == current_user) or (current_user in linfo.get("shared_with", []))
+                can_del_this = (l_owner == current_user) and (len(user_lists) > 1)
+                shared_badge = f" (de {l_owner})" if l_owner != current_user else ""
 
-            c_sel, c_txt, c_del = st.columns([0.65, 3.25, 0.7], vertical_alignment="center")
-            with c_sel:
-                sel_icon = ":material/radio_button_checked:" if is_act else ":material/radio_button_unchecked:"
-                if st.button("", icon=sel_icon, key=f"sel_lst_{lid}", help="Seleccionar lista"):
-                    st.session_state.active_list_id = lid
-                    st.session_state.list_menu_panel = None
-                    st.session_state.confirm_delete_lid = None
-                    data["users"][current_user]["ultima_lista_id"] = lid
-                    save_users_to_sheets(data["users"])
-                    st.session_state.vista = "lista"
-                    st.rerun()
-            with c_txt:
-                # Campo inline editable: al tocar/mantener abre el teclado en móvil y guarda al confirmar/perder foco
-                edited_val = st.text_input(
-                    f"Nombre {lid}",
-                    value=linfo["name"],
-                    key=f"inline_rename_{lid}",
-                    label_visibility="collapsed",
-                    help=f"Pulsa para editar el nombre{shared_badge}"
-                )
-                if edited_val.strip() and edited_val.strip() != linfo["name"]:
-                    linfo["name"] = edited_val.strip()
-                    save_data()
-                    st.rerun()
-            with c_del:
-                if st.button("", icon=":material/delete:", key=f"trash_lst_{lid}", disabled=not can_del_this, help="Eliminar lista"):
-                    st.session_state.confirm_delete_lid = None if st.session_state.confirm_delete_lid == lid else lid
-                    st.session_state.list_menu_panel = None
-                    st.rerun()
-
-            # Confirmación de borrado para esa lista y guardado en pestaña Listas_Eliminadas de Google Drive
-            if st.session_state.confirm_delete_lid == lid and can_del_this:
-                st.caption(f"¿Eliminar «{linfo['name']}»? Se guardará en listas eliminadas.")
-                c_cd1, c_cd2 = st.columns(2)
-                with c_cd1:
-                    if st.button("Confirmar", type="primary", key=f"conf_del_{lid}", use_container_width=True):
-                        data.setdefault("deleted_lists", {})[lid] = {
-                            "name": linfo["name"],
-                            "owner": linfo["owner"],
-                            "deleted_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-                            "items": {k: {"qty": int(v.get("qty", 1)), "checked": False} for k, v in linfo.get("items", {}).items()}
-                        }
-                        save_deleted_lists_to_sheets(data["deleted_lists"])
-                        del data["lists"][lid]
+                c_sel, c_txt, c_del = st.columns([0.65, 3.25, 0.7], vertical_alignment="center")
+                with c_sel:
+                    sel_icon = ":material/radio_button_checked:" if is_act else ":material/radio_button_unchecked:"
+                    if st.button("", icon=sel_icon, key=f"sel_lst_{lid}", help="Activar esta lista"):
+                        st.session_state.active_list_id = lid
+                        st.session_state.list_menu_panel = None
                         st.session_state.confirm_delete_lid = None
+                        data["users"][current_user]["ultima_lista_id"] = lid
+                        save_users_to_sheets(data["users"])
+                        st.session_state.vista = "lista"
+                        st.rerun()
+                with c_txt:
+                    edited_val = st.text_input(
+                        f"Nombre {lid}",
+                        value=linfo["name"],
+                        key=f"exp_rename_{lid}",
+                        label_visibility="collapsed",
+                        disabled=not can_edit_this,
+                        help=f"Toca para editar el nombre{shared_badge}"
+                    )
+                    if can_edit_this and edited_val.strip() and edited_val.strip() != linfo["name"]:
+                        linfo["name"] = edited_val.strip()
                         save_data()
                         st.rerun()
-                with c_cd2:
-                    if st.button("Cancelar", key=f"canc_del_{lid}", use_container_width=True):
-                        st.session_state.confirm_delete_lid = None
+                with c_del:
+                    if st.button("", icon=":material/delete:", key=f"exp_trash_{lid}", disabled=not can_del_this, help="Eliminar lista"):
+                        st.session_state.confirm_delete_lid = None if st.session_state.confirm_delete_lid == lid else lid
+                        st.session_state.list_menu_panel = None
                         st.rerun()
+
+                if st.session_state.confirm_delete_lid == lid and can_del_this:
+                    st.caption(f"¿Eliminar «{linfo['name']}»? Se guardará en listas eliminadas.")
+                    c_cd1, c_cd2 = st.columns(2)
+                    with c_cd1:
+                        if st.button("Confirmar", type="primary", key=f"exp_conf_del_{lid}", use_container_width=True):
+                            data.setdefault("deleted_lists", {})[lid] = {
+                                "name": linfo["name"],
+                                "owner": linfo["owner"],
+                                "deleted_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                                "items": {k: {"qty": int(v.get("qty", 1)), "checked": False} for k, v in linfo.get("items", {}).items()}
+                            }
+                            save_deleted_lists_to_sheets(data["deleted_lists"])
+                            del data["lists"][lid]
+                            st.session_state.confirm_delete_lid = None
+                            save_data()
+                            st.rerun()
+                    with c_cd2:
+                        if st.button("Cancelar", key=f"exp_canc_del_{lid}", use_container_width=True):
+                            st.session_state.confirm_delete_lid = None
+                            st.rerun()
 
         # 2. Asistente con 3 botones: Lo más comprado, Lista inteligente y Recuperar lista
         st.divider()
@@ -845,7 +847,6 @@ with c_edit:
             st.rerun()
 
         if st.session_state.list_menu_panel == "recover":
-            # Construir opciones: listas activas + listas borradas del usuario
             fuentes_rec = {}
             for lid, linfo in user_lists.items():
                 if linfo.get("items"):
