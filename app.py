@@ -189,7 +189,7 @@ active_items = data["lists"][active_list_name]
 catalog = data["catalog"]
 
 # --- INTERFAZ: barra superior y navegación ---
-c_tab1, c_tab2, c_edit, c_menu = st.columns([1.35, 1.15, 1.65, 0.55], vertical_alignment="center")
+c_tab1, c_tab2, c_edit, c_view = st.columns([1.35, 1.15, 1.35, 0.55], vertical_alignment="center")
 
 with c_tab1:
     st.markdown('<span class="top-bar-marker"></span>', unsafe_allow_html=True)
@@ -208,7 +208,7 @@ with c_tab2:
         st.rerun()
 
 with c_edit:
-    with st.popover("Editar listas", use_container_width=True):
+    with st.popover("Listas", use_container_width=True):
         st.markdown("**Cambiar lista activa**")
         for lname in list(data["lists"].keys()):
             is_act = (lname == active_list_name)
@@ -250,48 +250,44 @@ with c_edit:
                     save_data()
                     st.rerun()
 
-with c_menu:
-    with st.popover("⋮", use_container_width=True):
-        st.markdown("**Visualización**")
-        is_grid = st.toggle("Modo iconos (cuadrícula)", value=(st.session_state.display_mode == "iconos"), key="tog_grid")
-        new_mode = "iconos" if is_grid else "lista"
-        if new_mode != st.session_state.display_mode:
-            st.session_state.display_mode = new_mode
-            st.rerun()
-
-        grp = st.toggle("Agrupar por categorías", value=st.session_state.group_by_cat, key="tog_cat")
-        if grp != st.session_state.group_by_cat:
-            st.session_state.group_by_cat = grp
-            st.rerun()
-
         st.divider()
         if st.button("Recargar de Drive", key="reload_drive_btn", use_container_width=True):
             st.session_state.app_data = load_data()
             st.rerun()
 
         if st.session_state.vista == "lista" and any(v.get("checked") for v in active_items.values()):
-            st.divider()
             if st.button("Vaciar comprados", key="clear_checked", use_container_width=True):
                 data["lists"][active_list_name] = {k: v for k, v in active_items.items() if not v.get("checked")}
                 save_data()
                 st.rerun()
 
+with c_view:
+    view_icon = "☰" if st.session_state.display_mode == "iconos" else "⊞"
+    view_help = "Cambiar a vista lista" if st.session_state.display_mode == "iconos" else "Cambiar a vista cuadrícula"
+    if st.button(view_icon, key="btn_toggle_view", help=view_help, use_container_width=True):
+        st.session_state.display_mode = "lista" if st.session_state.display_mode == "iconos" else "iconos"
+        st.rerun()
+
 # --- FILA DE ACCIONES ---
 if st.session_state.vista == "lista":
-    c_act1, c_act2 = st.columns([1.4, 1], vertical_alignment="center")
+    c_act1, c_act2, c_act3 = st.columns([1.8, 0.35, 0.35], vertical_alignment="center")
     with c_act1:
         st.markdown('<span class="act-row"></span><span class="btn-add-marker"></span>', unsafe_allow_html=True)
         if st.button("Añadir productos", key="btn_toggle_add"):
             st.session_state.show_add_panel = not st.session_state.show_add_panel
             st.rerun()
     with c_act2:
-        btn_label = "Comprando ✓" if st.session_state.modo_compra else "Comprando"
-        btn_type = "primary" if st.session_state.modo_compra else "secondary"
-        if st.button(btn_label, key="btn_modo_compra", type=btn_type):
+        shop_type = "primary" if st.session_state.modo_compra else "secondary"
+        if st.button("🛒", key="btn_modo_compra", type=shop_type, help="Modo comprando"):
             st.session_state.modo_compra = not st.session_state.modo_compra
             st.rerun()
+    with c_act3:
+        cat_type = "primary" if st.session_state.group_by_cat else "secondary"
+        if st.button("🗂️", key="btn_group_cat", type=cat_type, help="Agrupar por categorías"):
+            st.session_state.group_by_cat = not st.session_state.group_by_cat
+            st.rerun()
 else:
-    c_act1, c_act2 = st.columns([1.4, 1], vertical_alignment="center")
+    c_act1, c_act2, c_act3 = st.columns([1.8, 0.35, 0.35], vertical_alignment="center")
     with c_act1:
         st.markdown('<span class="act-row"></span><span class="btn-add-marker"></span>', unsafe_allow_html=True)
         if st.button("Nuevo en catálogo", key="btn_toggle_add_cat"):
@@ -299,6 +295,11 @@ else:
             st.rerun()
     with c_act2:
         st.empty()
+    with c_act3:
+        cat_type = "primary" if st.session_state.group_by_cat else "secondary"
+        if st.button("🗂️", key="btn_group_cat_catalog", type=cat_type, help="Agrupar por categorías"):
+            st.session_state.group_by_cat = not st.session_state.group_by_cat
+            st.rerun()
 
 # --- FORMULARIO: alta de productos ---
 if st.session_state.show_add_panel:
