@@ -136,7 +136,6 @@ def ensure_structure_and_load():
             df_lst = df_lst.fillna("")
             cols = [c.strip() for c in df_lst.columns]
 
-            # Detectar si tiene el formato antiguo (sin Lista_ID) y migrar manteniendo datos
             if "Lista_ID" not in cols and "Lista" in cols:
                 name_to_id = {}
                 counter = 1
@@ -165,7 +164,6 @@ def ensure_structure_and_load():
                         lists_dict[lid]["items"][prod] = {"qty": qty, "checked": checked}
                 need_lists_save = True
             else:
-                # Formato nuevo
                 for _, row in df_lst.iterrows():
                     lid = str(row.get("Lista_ID", "")).strip()
                     lname = str(row.get("Nombre_Lista", "")).strip()
@@ -315,11 +313,13 @@ if "vista" not in st.session_state:
 if "modo_compra" not in st.session_state:
     st.session_state.modo_compra = False
 if "display_mode" not in st.session_state:
-    st.session_state.display_mode = "iconos"  # Cuadrícula por defecto
+    st.session_state.display_mode = "iconos"
 if "group_by_cat" not in st.session_state:
     st.session_state.group_by_cat = False
 if "show_add_panel" not in st.session_state:
     st.session_state.show_add_panel = False
+if "list_menu_action" not in st.session_state:
+    st.session_state.list_menu_action = None
 
 data = st.session_state.app_data
 
@@ -423,52 +423,113 @@ with c_tab2:
 with c_edit:
     with st.popover("Listas", use_container_width=True):
         st.caption(f"Sesión: **{current_user}**")
-        st.markdown("**Mis listas y compartidas**")
-        for lid, linfo in user_lists.items():
-            is_act = (lid == active_lid)
+
+        # 1. Elegir lista activa en un desplegable
+        list_ids = list(user_lists.keys())
+        def format_list_option(lid):
+            linfo = user_lists[lid]
             tag_shared = f" (de {linfo['owner']})" if linfo["owner"] != current_user else ""
-            label_btn = f"✓ {linfo['name']}{tag_shared}" if is_act else f"{linfo['name']}{tag_shared}"
-            if st.button(label_btn, key=f"sel_list_{lid}", use_container_width=True):
-                st.session_state.active_list_id = lid
-                data["users"][current_user]["ultima_lista_id"] = lid
-                save_users_to_sheets(data["users"])
-                st.session_state.vista = "lista"
-                st.rerun()
+            return f"{linfo['name']}{tag_shared}"
 
-        st.divider()
-        st.markdown("**Nueva lista**")
-        new_lname = st.text_input("Nombre", key="new_list_input", placeholder="Ej. Mercadona", label_visibility="collapsed")
-        if st.button("Crear lista", key="create_list_btn", use_container_width=True):
-            clean = new_lname.strip()
-            if clean:
-                new_lid = f"L_{uuid.uuid4().hex[:6]}"
-                data["lists"][new_lid] = {
-                    "name": clean,
-                    "owner": current_user,
-                    "shared_with": [],
-                    "items": {}
-                }
-                st.session_state.active_list_id = new_lid
-                data["users"][current_user]["ultima_lista_id"] = new_lid
-                st.session_state.vista = "lista"
-                save_data(include_users=True)
-                st.rerun()
+        selected_lid = st.selectbox(
+            "Lista activa",
+            options=list_ids,
+            index=list_ids.index(active_lid),
+            format_func=format_list_option,
+            key="sel_active_list_dropdown",
+            label_visibility="collapsed"
+        )
+        if selected_lid != active_lid:
+            st.session_state.active_list_id = selected_lid
+            st.session_state.list_menu_action = None
+            data["users"][current_user]["ultima_lista_id"] = selected_lid
+            save_users_to_sheets(data["users"])
+            st.session_state.vista = "lista"
+            st.rerun()
 
-        # Compartir lista (solo propietario)
-        if is_owner:
+        # 2. Justo debajo: botones "Nueva lista" y "Cambiar nombre"
+        c_act_l1, c_act_l2 = st.columns(2)
+        with c_act_l1:
+            if st.button("Nueva lista", key="btn_open_new_list", use_container_width=True):
+                st.session_state.list_menu_action = None if st.session_state.list_menu_action == "new" else "new"
+        with c_act_l2:
+            if st.button("Cambiar nombre", key="btn_open_ren_list", disabled=not is_owner, use_container_width=True):
+                st.session_state.list_menu_action = None if st.session_state.list_menu_action == "rename" else "rename"
+
+        # Formulario Nueva lista con nombre por defecto "Lista dd/mm/aa"
+        if st.session_state.list_menu_action == "new":
+            default_new_name = f"Lista {datetime.now().strftime('%d/%m/%y')}"
+            new_lname = st.text_input("Nombre de la nueva lista", value=default_new_name, key="new_list_input")
+            if st.button("Crear", type="primary", key="create_list_btn", use_container_width=True):
+                clean = new_lname.strip()
+                if clean:
+                    new_lid = f"L_{uuid.uuid4().hex[:6]}"
+                    data["lists"][new_lid] = {
+                        "name": clean,
+                        "owner": current_user,
+                        "shared_with": [],
+                        "items": {}
+                    }
+                    st.session_state.active_list_id = new_lid
+                    st.session_state.list_menu_action = None
+                    data["users"][current_user]["ultima_lista_id"] = new_lid
+                    st.session_state.vista = "lista"
+                    save_data(include_users=True)
+                    st.rerun()
+
+        # Formulario Cambiar nombre (y opción eliminar si hay más de una lista)
+        if st.session_state.list_menu_action == "rename" and is_owner:
+            ren_lname = st.text_input("Nuevo nombre", value=active_list_name, key="ren_list_input")
+            c_r1, c_r2 = st.columns(2)
+            with c_r1:
+                if st.button("Guardar", type="primary", key="ren_list_btn", use_container_width=True):
+                    clean = ren_lname.strip()
+                    if clean and clean != active_list_name:
+                        active_list_obj["name"] = clean
+                        st.session_state.list_menu_action = None
+                        save_data()
+                        st.rerun()
+            with c_r2:
+                if len(user_lists) > 1:
+                    if st.button("Eliminar", key="del_list_btn", use_container_width=True):
+                        del data["lists"][active_lid]
+                        st.session_state.list_menu_action = None
+                        save_data()
+                        st.rerun()
+
+        # 3. Compartir con otros usuarios: desplegable con listas propias + desplegable con usuarios
+        owned_list_ids = [lid for lid, linfo in data["lists"].items() if linfo["owner"] == current_user]
+        other_users = sorted([u for u in data["users"].keys() if u != current_user])
+
+        if owned_list_ids:
             st.divider()
-            st.markdown("**Compartir esta lista**")
-            current_shared = ", ".join(active_list_obj.get("shared_with", []))
-            shared_in = st.text_input("Usuarios (separados por coma)", value=current_shared, placeholder="ej: ana, luis", key="share_input")
-            if st.button("Guardar compartidos", key="save_share_btn", use_container_width=True):
-                valid_users = [
-                    u.strip().lower() for u in shared_in.split(",")
-                    if u.strip().lower() in data["users"] and u.strip().lower() != current_user
-                ]
-                active_list_obj["shared_with"] = list(set(valid_users))
-                save_data()
-                st.success("Permisos actualizados")
-                st.rerun()
+            st.markdown("**Compartir con otros usuarios**")
+            if not other_users:
+                st.caption("No hay otros usuarios registrados.")
+            else:
+                default_share_idx = owned_list_ids.index(active_lid) if active_lid in owned_list_ids else 0
+                share_lid = st.selectbox(
+                    "Lista a compartir",
+                    options=owned_list_ids,
+                    index=default_share_idx,
+                    format_func=lambda lid: data["lists"][lid]["name"],
+                    key="sel_share_list"
+                )
+                target_list_obj = data["lists"][share_lid]
+                current_shared_users = [u for u in target_list_obj.get("shared_with", []) if u in other_users]
+
+                selected_share_users = st.multiselect(
+                    "Usuarios con acceso",
+                    options=other_users,
+                    default=current_shared_users,
+                    placeholder="Selecciona usuarios...",
+                    key=f"ms_share_users_{share_lid}"
+                )
+                if st.button("Guardar permisos", key="save_share_btn", use_container_width=True):
+                    target_list_obj["shared_with"] = list(selected_share_users)
+                    save_data()
+                    st.success("Permisos actualizados")
+                    st.rerun()
 
         # Generar lista desde historial
         st.divider()
@@ -528,24 +589,6 @@ with c_edit:
                 active_list_obj["items"] = {k: v for k, v in active_items.items() if not v.get("checked")}
                 save_data()
                 st.rerun()
-
-        if is_owner:
-            st.divider()
-            ren_lname = st.text_input("Renombrar", value=active_list_name, key="ren_list_input", label_visibility="collapsed")
-            c_r1, c_r2 = st.columns(2)
-            with c_r1:
-                if st.button("Renombrar", key="ren_list_btn", use_container_width=True):
-                    clean = ren_lname.strip()
-                    if clean and clean != active_list_name:
-                        active_list_obj["name"] = clean
-                        save_data()
-                        st.rerun()
-            with c_r2:
-                if len(user_lists) > 1:
-                    if st.button("Eliminar", key="del_list_btn", use_container_width=True):
-                        del data["lists"][active_lid]
-                        save_data()
-                        st.rerun()
 
         st.divider()
         c_sys1, c_sys2 = st.columns(2)
