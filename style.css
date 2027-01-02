@@ -805,3 +805,10 @@ div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ico
     font-size: 0.74rem !important;
     border-radius: 999px !important;
 }
+
+/* =====================================================================
+   MENÚ DESPLEGABLE "LISTAS" (POPOVER): SEPARACIÓN DE 6 PX ENTRE FILAS
+   ===================================================================== */
+div[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] {
+    gap: 6px !important;
+}
