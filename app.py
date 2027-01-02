@@ -48,6 +48,51 @@ CATALOGO_INICIAL = {
     "Detergente": {"icon": "🧼", "cat": "Limpieza y Hogar"},
 }
 
+PRODUCTOS_RELLENO_EXTRA = [
+    ("Cebollas", "🧅", "Frutas y Verduras"),
+    ("Ajos", "🧄", "Frutas y Verduras"),
+    ("Zanahorias", "🥕", "Frutas y Verduras"),
+    ("Pimientos", "🫑", "Frutas y Verduras"),
+    ("Naranjas", "🍊", "Frutas y Verduras"),
+    ("Limones", "🍋", "Frutas y Verduras"),
+    ("Fresas", "🍓", "Frutas y Verduras"),
+    ("Aguacates", "🥑", "Frutas y Verduras"),
+    ("Brócoli", "🥦", "Frutas y Verduras"),
+    ("Pepino", "🥒", "Frutas y Verduras"),
+    ("Jamón cocido", "🥓", "Carnicería y Pescadería"),
+    ("Atún en lata", "🥫", "Carnicería y Pescadería"),
+    ("Gambas", "🦐", "Carnicería y Pescadería"),
+    ("Lomo de cerdo", "🥩", "Carnicería y Pescadería"),
+    ("Mantequilla", "🧈", "Lácteos y Huevos"),
+    ("Nata líquida", "🥛", "Lácteos y Huevos"),
+    ("Cereales", "🥣", "Panadería y Desayuno"),
+    ("Mermelada", "🍓", "Panadería y Desayuno"),
+    ("Tostadas", "🍞", "Panadería y Desayuno"),
+    ("Chocolate", "🍫", "Panadería y Desayuno"),
+    ("Tomate frito", "🍅", "Despensa"),
+    ("Lentejas", "🫘", "Despensa"),
+    ("Garbanzos", "🫘", "Despensa"),
+    ("Sal", "🧂", "Despensa"),
+    ("Azúcar", "🍬", "Despensa"),
+    ("Harina", "🌾", "Despensa"),
+    ("Vinagre", "🍾", "Despensa"),
+    ("Aceitunas", "🫒", "Despensa"),
+    ("Cerveza", "🍺", "Bebidas"),
+    ("Vino", "🍷", "Bebidas"),
+    ("Refresco", "🥤", "Bebidas"),
+    ("Infusiones", "🍵", "Bebidas"),
+    ("Lavavajillas", "🧽", "Limpieza y Hogar"),
+    ("Suavizante", "🧴", "Limpieza y Hogar"),
+    ("Bolsas de basura", "🗑️", "Limpieza y Hogar"),
+    ("Servilletas", "🧻", "Limpieza y Hogar"),
+    ("Papel de cocina", "🧻", "Limpieza y Hogar"),
+    ("Lejía", "🧴", "Limpieza y Hogar"),
+    ("Gel de ducha", "🧴", "Limpieza y Hogar"),
+    ("Champú", "🧴", "Limpieza y Hogar"),
+    ("Pasta de dientes", "🪥", "Limpieza y Hogar"),
+    ("Desodorante", "🧴", "Limpieza y Hogar"),
+]
+
 conn = st.connection("gsheets", type=GSheetsConnection)
 
 def hash_pass(pwd):
@@ -74,7 +119,6 @@ def safe_write_worksheet(worksheet_name, df):
 
 # --- AUTO-MIGRACIÓN Y CARGA DE DATOS ---
 def ensure_structure_and_load():
-    # 1. Leer o inicializar Usuarios
     users_dict = {}
     need_users_save = False
     try:
@@ -105,7 +149,6 @@ def ensure_structure_and_load():
     if need_users_save:
         save_users_to_sheets(users_dict)
 
-    # 2. Leer o inicializar Catalogo
     catalog_dict = {}
     need_cat_save = False
     try:
@@ -127,7 +170,6 @@ def ensure_structure_and_load():
         catalog_dict = CATALOGO_INICIAL.copy()
         need_cat_save = True
 
-    # 3. Leer y auto-migrar Listas
     lists_dict = {}
     need_lists_save = False
     try:
@@ -207,7 +249,6 @@ def ensure_structure_and_load():
         }
         need_lists_save = True
 
-    # 4. Leer o inicializar Historial
     history_rows = []
     need_hist_save = False
     try:
@@ -256,7 +297,6 @@ def save_all_to_sheets(data_obj, save_users=True):
     if save_users:
         save_users_to_sheets(data_obj["users"])
 
-    # Catalogo
     cat_rows = []
     for prod, meta in data_obj["catalog"].items():
         cat_rows.append({
@@ -267,7 +307,6 @@ def save_all_to_sheets(data_obj, save_users=True):
     df_cat = pd.DataFrame(cat_rows, columns=["Producto", "Icono", "Categoria"])
     safe_write_worksheet("Catalogo", df_cat)
 
-    # Listas
     list_rows = []
     for lid, linfo in data_obj["lists"].items():
         shared_str = ",".join(linfo.get("shared_with", []))
@@ -303,6 +342,65 @@ def save_history_to_sheets(history_rows):
 def save_data(include_users=False):
     save_all_to_sheets(st.session_state.app_data, save_users=include_users)
 
+def crear_lista_mas_comprado(data_obj, usuario):
+    """Crea una nueva lista con los 50 productos más comprados, rellenando hasta 50 con el catálogo si faltan."""
+    freq = {}
+    for h in data_obj.get("history", []):
+        u_row = str(h.get("Usuario", "")).strip().lower()
+        p = str(h.get("Producto", "")).strip()
+        if p and u_row == usuario:
+            try:
+                q = max(1, int(float(h.get("Cantidad", 1))))
+            except Exception:
+                q = 1
+            freq[p] = freq.get(p, 0) + q
+
+    if len(freq) < 50:
+        for h in data_obj.get("history", []):
+            p = str(h.get("Producto", "")).strip()
+            if p and p not in freq:
+                try:
+                    q = max(1, int(float(h.get("Cantidad", 1))))
+                except Exception:
+                    q = 1
+                freq[p] = freq.get(p, 0) + q
+
+    productos_50 = [p for p, _ in sorted(freq.items(), key=lambda x: x[1], reverse=True)][:50]
+
+    for prod in data_obj.get("catalog", {}).keys():
+        if len(productos_50) >= 50:
+            break
+        if prod not in productos_50:
+            productos_50.append(prod)
+
+    for prod, meta in CATALOGO_INICIAL.items():
+        if len(productos_50) >= 50:
+            break
+        if prod not in productos_50:
+            productos_50.append(prod)
+            if prod not in data_obj["catalog"]:
+                data_obj["catalog"][prod] = meta.copy()
+
+    for prod, ico, cat in PRODUCTOS_RELLENO_EXTRA:
+        if len(productos_50) >= 50:
+            break
+        if prod not in productos_50:
+            productos_50.append(prod)
+            if prod not in data_obj["catalog"]:
+                data_obj["catalog"][prod] = {"icon": ico, "cat": cat}
+
+    items_50 = {prod: {"qty": 1, "checked": False} for prod in productos_50[:50]}
+
+    new_lid = f"L_{uuid.uuid4().hex[:6]}"
+    nombre_lista = f"Lo más comprado {datetime.now().strftime('%d/%m/%y')}"
+    data_obj["lists"][new_lid] = {
+        "name": nombre_lista,
+        "owner": usuario,
+        "shared_with": [],
+        "items": items_50
+    }
+    return new_lid
+
 # --- INICIALIZACIÓN DE ESTADO ---
 if "app_data" not in st.session_state:
     st.session_state.app_data = ensure_structure_and_load()
@@ -318,8 +416,8 @@ if "group_by_cat" not in st.session_state:
     st.session_state.group_by_cat = False
 if "show_add_panel" not in st.session_state:
     st.session_state.show_add_panel = False
-if "list_menu_action" not in st.session_state:
-    st.session_state.list_menu_action = None
+if "list_menu_panel" not in st.session_state:
+    st.session_state.list_menu_panel = None  # None | "new" | "rename" | "delete"
 
 data = st.session_state.app_data
 
@@ -372,7 +470,7 @@ if not st.session_state.current_user:
                 st.rerun()
     st.stop()
 
-# --- FILTRAR LISTAS ACCESIBLES PARA EL USUARIO ---
+# --- FILTRAR LISTAS ACCESIBLES (PROPIAS Y COMPARTIDAS) ---
 current_user = st.session_state.current_user
 user_lists = {
     lid: linfo for lid, linfo in data["lists"].items()
@@ -400,6 +498,7 @@ active_list_name = active_list_obj["name"]
 active_items = active_list_obj["items"]
 catalog = data["catalog"]
 is_owner = (active_list_obj["owner"] == current_user)
+can_edit_list = is_owner or (current_user in active_list_obj.get("shared_with", []))
 
 # --- INTERFAZ: barra superior y navegación ---
 c_tab1, c_tab2, c_edit, c_view = st.columns([1.35, 1.15, 1.35, 0.55], vertical_alignment="center")
@@ -422,82 +521,154 @@ with c_tab2:
 
 with c_edit:
     with st.popover("Listas", use_container_width=True):
-        st.caption(f"Sesión: **{current_user}**")
+        # 0. Fila de usuario arriba con iconos de línea Sincronizar y Salir alineados a la derecha
+        c_usr, c_sync, c_out = st.columns([3.2, 0.7, 0.7], vertical_alignment="center")
+        with c_usr:
+            st.markdown(f"<div style='font-size:0.84rem; opacity:0.85;'>👤 <b>{html.escape(current_user)}</b></div>", unsafe_allow_html=True)
+        with c_sync:
+            if st.button("", icon=":material/sync:", key="reload_drive_btn", help="Sincronizar"):
+                st.session_state.app_data = ensure_structure_and_load()
+                st.rerun()
+        with c_out:
+            if st.button("", icon=":material/logout:", key="logout_btn", help="Salir"):
+                st.session_state.current_user = None
+                st.rerun()
 
-        # 1. Elegir lista activa en un desplegable
-        list_ids = list(user_lists.keys())
-        def format_list_option(lid):
-            linfo = user_lists[lid]
+        # 1. Selector de lista activa con "+ Nueva lista" en primera posición
+        NEW_LIST_OPT = "__NEW_LIST__"
+        dropdown_options = [NEW_LIST_OPT] + list(user_lists.keys())
+
+        def format_list_option(opt):
+            if opt == NEW_LIST_OPT:
+                return "➕ Nueva lista"
+            linfo = user_lists[opt]
             tag_shared = f" (de {linfo['owner']})" if linfo["owner"] != current_user else ""
             return f"{linfo['name']}{tag_shared}"
 
-        selected_lid = st.selectbox(
+        default_idx = 0 if st.session_state.list_menu_panel == "new" else dropdown_options.index(active_lid)
+
+        selected_opt = st.selectbox(
             "Lista activa",
-            options=list_ids,
-            index=list_ids.index(active_lid),
+            options=dropdown_options,
+            index=default_idx,
             format_func=format_list_option,
             key="sel_active_list_dropdown",
             label_visibility="collapsed"
         )
-        if selected_lid != active_lid:
-            st.session_state.active_list_id = selected_lid
-            st.session_state.list_menu_action = None
-            data["users"][current_user]["ultima_lista_id"] = selected_lid
+
+        if selected_opt == NEW_LIST_OPT:
+            if st.session_state.list_menu_panel != "new":
+                st.session_state.list_menu_panel = "new"
+                st.rerun()
+        elif selected_opt != active_lid:
+            st.session_state.active_list_id = selected_opt
+            st.session_state.list_menu_panel = None
+            data["users"][current_user]["ultima_lista_id"] = selected_opt
             save_users_to_sheets(data["users"])
             st.session_state.vista = "lista"
             st.rerun()
 
-        # 2. Justo debajo: botones "Nueva lista" y "Cambiar nombre"
-        c_act_l1, c_act_l2 = st.columns(2)
-        with c_act_l1:
-            if st.button("Nueva lista", key="btn_open_new_list", use_container_width=True):
-                st.session_state.list_menu_action = None if st.session_state.list_menu_action == "new" else "new"
-        with c_act_l2:
-            if st.button("Cambiar nombre", key="btn_open_ren_list", disabled=not is_owner, use_container_width=True):
-                st.session_state.list_menu_action = None if st.session_state.list_menu_action == "rename" else "rename"
-
-        # Formulario Nueva lista con nombre por defecto "Lista dd/mm/aa"
-        if st.session_state.list_menu_action == "new":
+        # Panel Nueva lista con botón Cancelar
+        if st.session_state.list_menu_panel == "new":
             default_new_name = f"Lista {datetime.now().strftime('%d/%m/%y')}"
             new_lname = st.text_input("Nombre de la nueva lista", value=default_new_name, key="new_list_input")
-            if st.button("Crear", type="primary", key="create_list_btn", use_container_width=True):
-                clean = new_lname.strip()
-                if clean:
-                    new_lid = f"L_{uuid.uuid4().hex[:6]}"
-                    data["lists"][new_lid] = {
-                        "name": clean,
-                        "owner": current_user,
-                        "shared_with": [],
-                        "items": {}
-                    }
-                    st.session_state.active_list_id = new_lid
-                    st.session_state.list_menu_action = None
-                    data["users"][current_user]["ultima_lista_id"] = new_lid
-                    st.session_state.vista = "lista"
-                    save_data(include_users=True)
+            c_nl1, c_nl2 = st.columns(2)
+            with c_nl1:
+                if st.button("Crear", type="primary", key="create_list_btn", use_container_width=True):
+                    clean = new_lname.strip()
+                    if clean:
+                        new_lid = f"L_{uuid.uuid4().hex[:6]}"
+                        data["lists"][new_lid] = {
+                            "name": clean,
+                            "owner": current_user,
+                            "shared_with": [],
+                            "items": {}
+                        }
+                        st.session_state.active_list_id = new_lid
+                        st.session_state.list_menu_panel = None
+                        data["users"][current_user]["ultima_lista_id"] = new_lid
+                        st.session_state.vista = "lista"
+                        save_data(include_users=True)
+                        st.rerun()
+            with c_nl2:
+                if st.button("Cancelar", key="cancel_new_list_btn", use_container_width=True):
+                    st.session_state.list_menu_panel = None
                     st.rerun()
 
-        # Formulario Cambiar nombre (y opción eliminar si hay más de una lista)
-        if st.session_state.list_menu_action == "rename" and is_owner:
-            ren_lname = st.text_input("Nuevo nombre", value=active_list_name, key="ren_list_input")
-            c_r1, c_r2 = st.columns(2)
-            with c_r1:
+        # 2. Botones de gestión de lista: Renombrar y Eliminar
+        c_act_l1, c_act_l2 = st.columns(2)
+        with c_act_l1:
+            if st.button("Renombrar", key="btn_open_ren_list", disabled=not can_edit_list, use_container_width=True):
+                st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "rename" else "rename"
+                st.rerun()
+        with c_act_l2:
+            can_delete = is_owner and len(user_lists) > 1
+            if st.button("Eliminar", key="btn_open_del_list", disabled=not can_delete, use_container_width=True):
+                st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "delete" else "delete"
+                st.rerun()
+
+        # Panel Renombrar (habilitado para propietario y usuarios compartidos) con botón Cancelar
+        if st.session_state.list_menu_panel == "rename" and can_edit_list:
+            ren_lname = st.text_input("Nuevo nombre", value=active_list_name, key=f"ren_list_input_{active_lid}")
+            c_rn1, c_rn2 = st.columns(2)
+            with c_rn1:
                 if st.button("Guardar", type="primary", key="ren_list_btn", use_container_width=True):
                     clean = ren_lname.strip()
                     if clean and clean != active_list_name:
                         active_list_obj["name"] = clean
-                        st.session_state.list_menu_action = None
+                        st.session_state.list_menu_panel = None
                         save_data()
                         st.rerun()
-            with c_r2:
-                if len(user_lists) > 1:
-                    if st.button("Eliminar", key="del_list_btn", use_container_width=True):
-                        del data["lists"][active_lid]
-                        st.session_state.list_menu_action = None
-                        save_data()
-                        st.rerun()
+            with c_rn2:
+                if st.button("Cancelar", key="cancel_ren_list_btn", use_container_width=True):
+                    st.session_state.list_menu_panel = None
+                    st.rerun()
 
-        # 3. Compartir con otros usuarios: desplegable con listas propias + desplegable con usuarios
+        # Panel Eliminar con botón Cancelar
+        if st.session_state.list_menu_panel == "delete" and is_owner and len(user_lists) > 1:
+            st.caption(f"¿Eliminar «{active_list_name}»?")
+            c_dl1, c_dl2 = st.columns(2)
+            with c_dl1:
+                if st.button("Eliminar", type="primary", key="del_list_btn", use_container_width=True):
+                    del data["lists"][active_lid]
+                    st.session_state.list_menu_panel = None
+                    save_data()
+                    st.rerun()
+            with c_dl2:
+                if st.button("Cancelar", key="cancel_del_list_btn", use_container_width=True):
+                    st.session_state.list_menu_panel = None
+                    st.rerun()
+
+        # 3. Asistente: botón visible para crear lista con lo más comprado + historial
+        st.divider()
+        st.markdown("**Asistente**")
+        if st.button("🪄 Lista con lo más comprado (50)", key="btn_gen_top50", use_container_width=True):
+            new_lid = crear_lista_mas_comprado(data, current_user)
+            st.session_state.active_list_id = new_lid
+            st.session_state.list_menu_panel = None
+            data["users"][current_user]["ultima_lista_id"] = new_lid
+            st.session_state.vista = "lista"
+            save_data(include_users=True)
+            st.rerun()
+
+        user_hist = [h for h in data.get("history", []) if str(h.get("Usuario", "")).strip().lower() == current_user]
+        fechas = sorted(list({str(h.get("Fecha_Compra", "")).strip() for h in user_hist if h.get("Fecha_Compra")}), reverse=True)
+        if fechas and can_edit_list:
+            fecha_sel = st.selectbox("Repetir compra del día:", fechas, key="sel_fecha_hist")
+            if st.button("📋 Cargar compra de esa fecha", key="load_date_btn", use_container_width=True):
+                for h in user_hist:
+                    if str(h.get("Fecha_Compra", "")).strip() == fecha_sel:
+                        p = str(h.get("Producto", "")).strip()
+                        q = int(float(h.get("Cantidad", 1)))
+                        if p:
+                            if p in active_items:
+                                active_items[p]["qty"] += q
+                            else:
+                                active_items[p] = {"qty": q, "checked": False}
+                save_data()
+                st.rerun()
+
+        # 4. Compartir con otros usuarios
         owned_list_ids = [lid for lid, linfo in data["lists"].items() if linfo["owner"] == current_user]
         other_users = sorted([u for u in data["users"].keys() if u != current_user])
 
@@ -509,7 +680,7 @@ with c_edit:
             else:
                 default_share_idx = owned_list_ids.index(active_lid) if active_lid in owned_list_ids else 0
                 share_lid = st.selectbox(
-                    "Lista a compartir",
+                    "Lista",
                     options=owned_list_ids,
                     index=default_share_idx,
                     format_func=lambda lid: data["lists"][lid]["name"],
@@ -519,56 +690,20 @@ with c_edit:
                 current_shared_users = [u for u in target_list_obj.get("shared_with", []) if u in other_users]
 
                 selected_share_users = st.multiselect(
-                    "Usuarios con acceso",
+                    "Usuarios (pueden editar)",
                     options=other_users,
                     default=current_shared_users,
                     placeholder="Selecciona usuarios...",
                     key=f"ms_share_users_{share_lid}"
                 )
-                if st.button("Guardar permisos", key="save_share_btn", use_container_width=True):
+                if st.button("Guardar compartidos", key="save_share_btn", use_container_width=True):
                     target_list_obj["shared_with"] = list(selected_share_users)
                     save_data()
                     st.success("Permisos actualizados")
                     st.rerun()
 
-        # Generar lista desde historial
-        st.divider()
-        st.markdown("**Asistente de compra**")
-        user_hist = [h for h in data.get("history", []) if str(h.get("Usuario", "")).strip().lower() == current_user]
-        if user_hist:
-            if st.button("🪄 Añadir mis habituales", key="gen_freq_btn", use_container_width=True):
-                freq = {}
-                for h in user_hist:
-                    p = str(h.get("Producto", "")).strip()
-                    if p:
-                        freq[p] = freq.get(p, 0) + 1
-                top_prods = sorted(freq.items(), key=lambda x: x[1], reverse=True)[:8]
-                for p, _ in top_prods:
-                    if p not in active_items:
-                        active_items[p] = {"qty": 1, "checked": False}
-                save_data()
-                st.rerun()
-
-            fechas = sorted(list({str(h.get("Fecha_Compra", "")).strip() for h in user_hist if h.get("Fecha_Compra")}), reverse=True)
-            if fechas:
-                fecha_sel = st.selectbox("Repetir compra del día:", fechas, key="sel_fecha_hist")
-                if st.button("📋 Cargar compra de esa fecha", key="load_date_btn", use_container_width=True):
-                    for h in user_hist:
-                        if str(h.get("Fecha_Compra", "")).strip() == fecha_sel:
-                            p = str(h.get("Producto", "")).strip()
-                            q = int(float(h.get("Cantidad", 1)))
-                            if p:
-                                if p in active_items:
-                                    active_items[p]["qty"] += q
-                                else:
-                                    active_items[p] = {"qty": q, "checked": False}
-                    save_data()
-                    st.rerun()
-        else:
-            st.caption("Archiva compras para activar sugerencias.")
-
-        # Archivar comprados en Historial
-        if st.session_state.vista == "lista" and any(v.get("checked") for v in active_items.values()):
+        # 5. Archivar comprados en Historial
+        if can_edit_list and st.session_state.vista == "lista" and any(v.get("checked") for v in active_items.values()):
             st.divider()
             if st.button("📦 Archivar y vaciar comprados", type="primary", key="archive_checked", use_container_width=True):
                 compra_id = f"C_{uuid.uuid4().hex[:6]}"
@@ -590,17 +725,6 @@ with c_edit:
                 save_data()
                 st.rerun()
 
-        st.divider()
-        c_sys1, c_sys2 = st.columns(2)
-        with c_sys1:
-            if st.button("Recargar", key="reload_drive_btn", use_container_width=True):
-                st.session_state.app_data = ensure_structure_and_load()
-                st.rerun()
-        with c_sys2:
-            if st.button("Salir", key="logout_btn", use_container_width=True):
-                st.session_state.current_user = None
-                st.rerun()
-
 with c_view:
     view_icon = ":material/format_list_bulleted:" if st.session_state.display_mode == "iconos" else ":material/grid_view:"
     view_help = "Cambiar a vista lista" if st.session_state.display_mode == "iconos" else "Cambiar a vista cuadrícula"
@@ -616,12 +740,12 @@ if st.session_state.vista == "lista":
     c_act1, c_act2, c_act3 = st.columns([1.8, 0.35, 0.35], vertical_alignment="center")
     with c_act1:
         st.markdown('<span class="act-row"></span><span class="btn-add-marker"></span>', unsafe_allow_html=True)
-        if st.button("Añadir productos", key="btn_toggle_add"):
+        if st.button("Añadir productos", key="btn_toggle_add", disabled=not can_edit_list):
             st.session_state.show_add_panel = not st.session_state.show_add_panel
             st.rerun()
     with c_act2:
         shop_type = "primary" if st.session_state.modo_compra else "secondary"
-        if st.button("", icon=":material/shopping_cart:", key="btn_modo_compra", type=shop_type, help="Modo comprando"):
+        if st.button("", icon=":material/shopping_cart:", key="btn_modo_compra", type=shop_type, help="Modo comprando", disabled=not can_edit_list):
             st.session_state.modo_compra = not st.session_state.modo_compra
             st.rerun()
     with c_act3:
@@ -649,7 +773,7 @@ else:
             st.rerun()
 
 # --- FORMULARIO: alta de productos ---
-if st.session_state.show_add_panel:
+if st.session_state.show_add_panel and (can_edit_list or st.session_state.vista == "catalogo"):
     with st.container(border=True):
         c_in1, c_in2 = st.columns([2, 1])
         with c_in1:
@@ -695,7 +819,7 @@ if st.session_state.show_add_panel:
                         catalog[matched_name]["icon"] = ico_sel
                         catalog[matched_name]["cat"] = cat_sel
 
-                    if st.session_state.vista == "lista":
+                    if st.session_state.vista == "lista" and can_edit_list:
                         if matched_name in active_items:
                             active_items[matched_name]["qty"] += int(prod_qty)
                             active_items[matched_name]["checked"] = False
@@ -724,7 +848,7 @@ def render_product_list_mode(items_dict, is_catalog=False):
             st.markdown(f'<span class="flat-item-marker"></span><div class="flat-ico">{icon}</div>', unsafe_allow_html=True)
 
         with c2:
-            if not is_catalog and st.session_state.modo_compra:
+            if not is_catalog and st.session_state.modo_compra and can_edit_list:
                 if st.button(name, key=f"chk_{skey}", use_container_width=True):
                     active_items[name]["checked"] = not checked
                     save_data()
@@ -733,7 +857,7 @@ def render_product_list_mode(items_dict, is_catalog=False):
                 st.markdown(f'<div class="flat-name-static">{html.escape(str(name))}</div>', unsafe_allow_html=True)
 
         with c3:
-            if st.button("−", key=f"dec_{'cat' if is_catalog else 'lst'}_{skey}"):
+            if st.button("−", key=f"dec_{'cat' if is_catalog else 'lst'}_{skey}", disabled=not can_edit_list):
                 if is_catalog:
                     if name in active_items:
                         if active_items[name]["qty"] > 1:
@@ -754,7 +878,7 @@ def render_product_list_mode(items_dict, is_catalog=False):
             st.markdown(f'<div class="flat-qty-val">{qty}</div>', unsafe_allow_html=True)
 
         with c5:
-            if st.button("+", key=f"inc_{'cat' if is_catalog else 'lst'}_{skey}"):
+            if st.button("+", key=f"inc_{'cat' if is_catalog else 'lst'}_{skey}", disabled=not can_edit_list):
                 if is_catalog:
                     if name in active_items:
                         active_items[name]["qty"] += 1
@@ -790,7 +914,7 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                     f'</div>',
                     unsafe_allow_html=True
                 )
-                if not is_catalog and st.session_state.modo_compra:
+                if not is_catalog and st.session_state.modo_compra and can_edit_list:
                     lbl = "En carrito ✓" if checked else "Marcar"
                     if st.button(lbl, key=f"gchk_{skey}", use_container_width=True):
                         active_items[name]["checked"] = not checked
@@ -799,7 +923,7 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                 else:
                     with st.container():
                         st.markdown('<span class="grid-qty-row-marker"></span>', unsafe_allow_html=True)
-                        if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}"):
+                        if st.button("−", key=f"gdec_{'cat' if is_catalog else 'lst'}_{skey}", disabled=not can_edit_list):
                             if is_catalog:
                                 if name in active_items:
                                     if active_items[name]["qty"] > 1:
@@ -816,7 +940,7 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                                 save_data()
                                 st.rerun()
                         st.markdown(f'<div class="grid-qty-box">{qty}</div>', unsafe_allow_html=True)
-                        if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}"):
+                        if st.button("+", key=f"ginc_{'cat' if is_catalog else 'lst'}_{skey}", disabled=not can_edit_list):
                             if is_catalog:
                                 if name in active_items:
                                     active_items[name]["qty"] += 1
