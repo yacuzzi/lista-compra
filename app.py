@@ -262,9 +262,9 @@ with c_edit:
                 st.rerun()
 
 with c_view:
-    view_icon = "☰" if st.session_state.display_mode == "iconos" else "⊞"
+    view_icon = ":material/format_list_bulleted:" if st.session_state.display_mode == "iconos" else ":material/grid_view:"
     view_help = "Cambiar a vista lista" if st.session_state.display_mode == "iconos" else "Cambiar a vista cuadrícula"
-    if st.button(view_icon, key="btn_toggle_view", help=view_help, use_container_width=True):
+    if st.button("", icon=view_icon, key="btn_toggle_view", help=view_help, use_container_width=True):
         st.session_state.display_mode = "lista" if st.session_state.display_mode == "iconos" else "iconos"
         st.rerun()
 
@@ -278,12 +278,12 @@ if st.session_state.vista == "lista":
             st.rerun()
     with c_act2:
         shop_type = "primary" if st.session_state.modo_compra else "secondary"
-        if st.button("🛒", key="btn_modo_compra", type=shop_type, help="Modo comprando"):
+        if st.button("", icon=":material/shopping_cart:", key="btn_modo_compra", type=shop_type, help="Modo comprando"):
             st.session_state.modo_compra = not st.session_state.modo_compra
             st.rerun()
     with c_act3:
         cat_type = "primary" if st.session_state.group_by_cat else "secondary"
-        if st.button("🗂️", key="btn_group_cat", type=cat_type, help="Agrupar por categorías"):
+        if st.button("", icon=":material/folder:", key="btn_group_cat", type=cat_type, help="Agrupar por categorías"):
             st.session_state.group_by_cat = not st.session_state.group_by_cat
             st.rerun()
 else:
@@ -297,7 +297,7 @@ else:
         st.empty()
     with c_act3:
         cat_type = "primary" if st.session_state.group_by_cat else "secondary"
-        if st.button("🗂️", key="btn_group_cat_catalog", type=cat_type, help="Agrupar por categorías"):
+        if st.button("", icon=":material/folder:", key="btn_group_cat_catalog", type=cat_type, help="Agrupar por categorías"):
             st.session_state.group_by_cat = not st.session_state.group_by_cat
             st.rerun()
 
