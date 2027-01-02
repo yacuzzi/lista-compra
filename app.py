@@ -18,32 +18,6 @@ if os.path.exists(css_path):
     with open(css_path, "r", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
-# CSS adicional para asegurar que los botones del asistente muestren el icono de línea arriba y el texto debajo centrado
-st.markdown(
-    """
-    <style>
-    .asistente-row + div [data-testid="stHorizontalBlock"] [data-testid="stButton"] button {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        gap: 0.25rem !important;
-        padding: 0.55rem 0.3rem !important;
-        min-height: 4.3rem !important;
-        line-height: 1.15 !important;
-    }
-    .asistente-row + div [data-testid="stHorizontalBlock"] [data-testid="stButton"] button p {
-        font-size: 0.76rem !important;
-        margin: 0 !important;
-        text-align: center !important;
-        white-space: normal !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
 # --- CONSTANTES ---
 CATEGORIAS = [
     "Frutas y Verduras", "Carnicería y Pescadería", "Lácteos y Huevos",
@@ -557,14 +531,15 @@ with c_tab2:
 
 with c_edit:
     with st.popover("Listas", use_container_width=True):
-        # 0. Usuario + Sincronizar + Salir (iconos de línea)
-        c_usr, c_sync, c_out = st.columns([3.2, 0.7, 0.7], vertical_alignment="center")
+        # 0. Primera línea: usuario con icono a la izquierda + sincronizar y salir limpios a la derecha
+        st.markdown('<span class="popover-user-marker"></span>', unsafe_allow_html=True)
+        c_usr, c_sync, c_out = st.columns([3.2, 0.65, 0.65], vertical_alignment="center")
         with c_usr:
             st.markdown(
-                f"<div style='display:flex; align-items:center; gap:0.35rem; font-size:0.84rem; opacity:0.85;'>"
-                f"<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+                f"<div class='popover-user-label'>"
+                f"<svg width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'>"
                 f"<path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg>"
-                f"<b>{html.escape(current_user)}</b></div>",
+                f"<span>{html.escape(current_user)}</span></div>",
                 unsafe_allow_html=True,
             )
         with c_sync:
@@ -576,9 +551,10 @@ with c_edit:
                 st.session_state.current_user = None
                 st.rerun()
 
-        # 1. Desplegable de listas con st.expander (iconos de línea)
+        # 1. Desplegable "Lista activa" con cada lista en una línea limpia y sin perfilar
+        st.markdown('<span class="lista-activa-exp-marker"></span>', unsafe_allow_html=True)
         expand_lists = (st.session_state.list_menu_panel == "new") or (st.session_state.confirm_delete_lid is not None)
-        with st.expander(active_list_name, icon=":material/list_alt:", expanded=expand_lists):
+        with st.expander("Lista activa", icon=":material/list_alt:", expanded=expand_lists):
             if st.button("Nueva lista", icon=":material/add:", key="btn_open_new_list", use_container_width=True):
                 st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "new" else "new"
                 st.session_state.confirm_delete_lid = None
@@ -607,7 +583,8 @@ with c_edit:
                 can_del_this = (l_owner == current_user) and (len(user_lists) > 1)
                 shared_badge = f" (de {l_owner})" if l_owner != current_user else ""
 
-                c_sel, c_txt, c_del = st.columns([0.65, 3.25, 0.7], vertical_alignment="center")
+                st.markdown('<span class="list-item-clean-row"></span>', unsafe_allow_html=True)
+                c_sel, c_txt, c_del = st.columns([0.55, 3.45, 0.55], vertical_alignment="center")
                 with c_sel:
                     sel_icon = ":material/radio_button_checked:" if lid == active_lid else ":material/radio_button_unchecked:"
                     if st.button("", icon=sel_icon, key=f"sel_lst_{lid}", help="Activar esta lista"):
@@ -653,7 +630,7 @@ with c_edit:
                             st.session_state.confirm_delete_lid = None
                             st.rerun()
 
-        # 2. Asistente: iconos de línea en una sola fila con texto debajo centrado
+        # 2. Asistente: 3 botones en la misma línea con icono >=25px y texto centrado debajo en 1 o 2 líneas
         st.divider()
         st.markdown("**Asistente**")
         st.markdown('<span class="asistente-row"></span>', unsafe_allow_html=True)
@@ -781,7 +758,7 @@ with c_edit:
                     st.success("Permisos actualizados")
                     st.rerun()
 
-        # 4. Archivar comprados en Historial (icono de línea)
+        # 4. Archivar comprados en Historial
         if can_edit_list and st.session_state.vista == "lista" and any(v.get("checked") for v in active_items.values()):
             st.divider()
             if st.button("Archivar y vaciar comprados", icon=":material/inventory_2:", type="primary", key="archive_checked", use_container_width=True):
@@ -836,7 +813,7 @@ with c_act2:
 
 with c_act3:
     cat_type = "primary" if st.session_state.group_by_cat else "secondary"
-    if st.button("", icon=":material/label:", key="btn_group_cat", type=cat_type, help="Agrupar por categorías"):
+    if st.button("", icon=":material/account_tree:", key="btn_group_cat", type=cat_type, help="Agrupar por categorías"):
         st.session_state.group_by_cat = not st.session_state.group_by_cat
         data["users"][current_user]["agrupar_cat"] = st.session_state.group_by_cat
         save_users_to_sheets(data["users"])
