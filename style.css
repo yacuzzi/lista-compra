@@ -8,8 +8,10 @@ html, body, [class*="css"] { font-family: 'Quicksand', sans-serif; }
 footer { visibility: hidden !important; }
 [data-testid="stHeaderActionElements"] { display: none !important; }
 header[data-testid="stHeader"] { display: none !important; }
+[data-testid="stToolbar"] { display: none !important; }
+[data-testid="stDecoration"] { display: none !important; }
 
-/* Ancho completo 100% real y margen superior mínimo */
+/* Ancho completo 100% real y cero margen superior */
 .main .block-container,
 [data-testid="stMainBlockContainer"],
 [data-testid="stAppViewContainer"],
@@ -19,13 +21,19 @@ section[data-testid="stMain"],
     max-width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
-    padding: 0.2rem 0.75rem 1.5rem 0.75rem !important;
+    padding: 0 0.65rem 1.2rem 0.65rem !important;
+    margin-top: 0 !important;
     overflow-x: hidden !important;
 }
 
-/* Reducir separación vertical global entre bloques de Streamlit */
-[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] {
-    gap: 0.25rem !important;
+/* Eliminar el hueco superior y el gap por defecto (1rem) de TODOS los bloques verticales principales */
+[data-testid="stAppViewContainer"] [data-testid="stVerticalBlock"] {
+    gap: 0 !important;
+}
+
+/* Ocultar el contenedor vacío que genera el st.markdown("<style>...") inicial */
+[data-testid="stMainBlockContainer"] [data-testid="stElementContainer"]:first-child {
+    display: none !important;
 }
 
 /* =====================================================================
@@ -38,9 +46,8 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) {
     align-items: center !important;
     width: 100% !important;
     border-bottom: 1px solid rgba(130, 140, 150, 0.35);
-    padding-bottom: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
     gap: 0.15rem !important;
 }
 
@@ -85,8 +92,8 @@ div[data-testid="stHorizontalBlock"]:has(.top-bar-marker) div[data-testid="stPop
     border-radius: 0 !important;
     padding: 0 0.2rem !important;
     margin: 0 0 -1px 0 !important;
-    height: 2.15rem !important;
-    min-height: 2.15rem !important;
+    height: 2.1rem !important;
+    min-height: 2.1rem !important;
     font-size: 0.88rem !important;
     font-weight: 600 !important;
     line-height: 1 !important;
@@ -154,8 +161,8 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) {
     max-width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
-    margin-top: -0.15rem !important;
-    margin-bottom: 0.1rem !important;
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
     padding: 0 !important;
     gap: 4px !important;
 }
@@ -235,8 +242,8 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(1) button {
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
-    height: 1.9rem !important;
-    min-height: 1.9rem !important;
+    height: 1.85rem !important;
+    min-height: 1.85rem !important;
     width: auto !important;
     min-width: 0 !important;
     color: var(--text-color, inherit) !important;
@@ -289,8 +296,8 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(3) button {
     width: 34px !important;
     min-width: 34px !important;
     max-width: 34px !important;
-    height: 32px !important;
-    min-height: 32px !important;
+    height: 30px !important;
+    min-height: 30px !important;
     padding: 0 !important;
     margin: 0 !important;
     display: flex !important;
@@ -341,8 +348,8 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) {
     height: 60px !important;
     min-height: 60px !important;
     max-height: 60px !important;
-    padding-top: 8px !important;
-    padding-bottom: 8px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     gap: 0 !important;
@@ -632,8 +639,8 @@ div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ico
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #52796F;
-    margin-top: 10px;
-    margin-bottom: 4px;
+    margin-top: 8px;
+    margin-bottom: 2px;
     border-bottom: 1px solid rgba(130, 140, 150, 0.25);
     padding-bottom: 2px;
     width: 100% !important;
@@ -654,7 +661,7 @@ div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ico
     font-weight: 600;
     color: #52796F;
     margin-top: 6px !important;
-    margin-bottom: 4px !important;
+    margin-bottom: 2px !important;
 }
 
 /* =====================================================================
