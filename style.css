@@ -335,21 +335,21 @@ div[data-testid="stHorizontalBlock"]:has(.act-row) > div:nth-child(3) button p {
 }
 
 /* =====================================================================
-   MODO LISTA SIN COLUMNAS ANIDADAS (ESTRUCTURA PROPIA CON CSS GRID)
+   MODO LISTA SIN COLUMNAS ANIDADAS (COMPACTADO)
    ===================================================================== */
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) {
-    box-sizing: content-box !important;
+    box-sizing: border-box !important;
     display: grid !important;
-    grid-template-columns: 60px 12px 32px 32px 32px 1fr !important;
-    grid-template-rows: 30px 30px !important;
+    grid-template-columns: 52px 10px 32px 32px 32px 1fr !important;
+    grid-template-rows: 26px 26px !important;
     width: 100% !important;
     min-width: 100% !important;
     max-width: 100% !important;
-    height: 60px !important;
-    min-height: 60px !important;
-    max-height: 60px !important;
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     gap: 0 !important;
@@ -383,16 +383,16 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div [data-testid="
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(1) {
     grid-column: 1 / 2 !important;
     grid-row: 1 / 3 !important;
-    width: 60px !important;
-    height: 60px !important;
+    width: 52px !important;
+    height: 52px !important;
 }
 .flat-ico {
-    width: 60px !important;
-    height: 60px !important;
+    width: 52px !important;
+    height: 52px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 2.65rem !important;
+    font-size: 2.3rem !important;
     line-height: 1 !important;
     border: none !important;
 }
@@ -400,7 +400,7 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(1) {
 div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(2) {
     grid-column: 3 / 7 !important;
     grid-row: 1 / 2 !important;
-    height: 30px !important;
+    height: 26px !important;
     padding: 0 !important;
     margin: 0 !important;
     justify-content: flex-start !important;
@@ -416,8 +416,8 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(2) b
     outline: none !important;
     border-radius: 0 !important;
     width: 100% !important;
-    height: 28px !important;
-    min-height: 28px !important;
+    height: 24px !important;
+    min-height: 24px !important;
     padding: 0 !important;
     margin: 0 !important;
     display: flex !important;
@@ -448,7 +448,7 @@ div[data-testid="stHorizontalBlock"]:has(.flat-item-marker) > div:nth-child(2) b
 }
 .flat-name-static {
     width: 100% !important;
-    height: 28px !important;
+    height: 24px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
@@ -633,17 +633,33 @@ div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ico
     text-align: center !important;
 }
 
+/* =====================================================================
+   ENCABEZADOS DE CATEGORÍA Y SEPARADORES (SIN HUECOS EXTRA)
+   ===================================================================== */
+[data-testid="stMainBlockContainer"] [data-testid="stElementContainer"]:has(.cat-header),
+[data-testid="stMainBlockContainer"] [data-testid="stElementContainer"]:has(.carrito-badge) {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+}
+
 .cat-header {
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #52796F;
-    margin-top: 8px;
-    margin-bottom: 2px;
+    margin-top: 4px !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 1px !important;
+    line-height: 1.1 !important;
     border-bottom: 1px solid rgba(130, 140, 150, 0.25);
-    padding-bottom: 2px;
     width: 100% !important;
+}
+
+hr {
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
 }
 
 .stButton > button {
@@ -660,8 +676,9 @@ div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .ico
     font-size: 0.78rem;
     font-weight: 600;
     color: #52796F;
-    margin-top: 6px !important;
-    margin-bottom: 2px !important;
+    margin-top: 4px !important;
+    margin-bottom: 0 !important;
+    line-height: 1.1 !important;
 }
 
 /* =====================================================================
