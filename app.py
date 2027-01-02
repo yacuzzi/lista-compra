@@ -18,6 +18,32 @@ if os.path.exists(css_path):
     with open(css_path, "r", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
+# CSS adicional para asegurar que los botones del asistente muestren el icono de línea arriba y el texto debajo centrado
+st.markdown(
+    """
+    <style>
+    .asistente-row + div [data-testid="stHorizontalBlock"] [data-testid="stButton"] button {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        gap: 0.25rem !important;
+        padding: 0.55rem 0.3rem !important;
+        min-height: 4.3rem !important;
+        line-height: 1.15 !important;
+    }
+    .asistente-row + div [data-testid="stHorizontalBlock"] [data-testid="stButton"] button p {
+        font-size: 0.76rem !important;
+        margin: 0 !important;
+        text-align: center !important;
+        white-space: normal !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # --- CONSTANTES ---
 CATEGORIAS = [
     "Frutas y Verduras", "Carnicería y Pescadería", "Lácteos y Huevos",
@@ -175,7 +201,6 @@ def save_data(include_users=False):
     save_all_to_sheets(st.session_state.app_data, save_users=include_users)
 
 def ensure_structure_and_load():
-    # 1. Usuarios
     users_dict = {}
     df_u = safe_read_df("Usuarios")
     if df_u is not None:
@@ -197,7 +222,6 @@ def ensure_structure_and_load():
         }
         save_users_to_sheets(users_dict)
 
-    # 2. Catálogo
     catalog_dict = {}
     need_cat_save = False
     df_cat = safe_read_df("Catalogo")
@@ -212,7 +236,6 @@ def ensure_structure_and_load():
         catalog_dict = {k: v.copy() for k, v in CATALOGO_INICIAL.items()}
         need_cat_save = True
 
-    # 3. Listas activas
     lists_dict = {}
     need_lists_save = False
     df_lst = safe_read_df("Listas")
@@ -272,7 +295,6 @@ def ensure_structure_and_load():
         }
         need_lists_save = True
 
-    # 4. Historial
     df_h = safe_read_df("Historial")
     history_rows = df_h.to_dict("records") if df_h is not None else []
     if df_h is None:
@@ -281,7 +303,6 @@ def ensure_structure_and_load():
         except Exception:
             pass
 
-    # 5. Listas eliminadas
     deleted_lists_dict = {}
     df_del = safe_read_df("Listas_Eliminadas")
     if df_del is not None:
@@ -448,13 +469,13 @@ def set_active_list(lid, save_user=True):
 
 # --- PANTALLA DE LOGIN / REGISTRO ---
 if not st.session_state.current_user:
-    st.markdown("## 🛒 Mi Compra")
+    st.markdown("## Mi Compra")
     tab_login, tab_reg = st.tabs(["Iniciar sesión", "Crear cuenta"])
 
     with tab_login:
         u_in = st.text_input("Usuario", key="login_user").strip().lower()
         p_in = st.text_input("Contraseña", type="password", key="login_pass")
-        if st.button("Entrar", type="primary", use_container_width=True):
+        if st.button("Entrar", icon=":material/login:", type="primary", use_container_width=True):
             users = data["users"]
             if u_in in users and users[u_in]["password_hash"] == hash_pass(p_in):
                 st.session_state.current_user = u_in
@@ -468,7 +489,7 @@ if not st.session_state.current_user:
     with tab_reg:
         new_u = st.text_input("Nuevo usuario (sin espacios)", key="reg_user").strip().lower()
         new_p = st.text_input("Contraseña", type="password", key="reg_pass")
-        if st.button("Registrarme", type="primary", use_container_width=True):
+        if st.button("Registrarme", icon=":material/person_add:", type="primary", use_container_width=True):
             if not new_u or " " in new_u or len(new_p) < 3:
                 st.warning("Usa un usuario sin espacios y una contraseña de al menos 3 caracteres.")
             elif new_u in data["users"]:
@@ -536,10 +557,16 @@ with c_tab2:
 
 with c_edit:
     with st.popover("Listas", use_container_width=True):
-        # 0. Usuario + Sincronizar + Salir
+        # 0. Usuario + Sincronizar + Salir (iconos de línea)
         c_usr, c_sync, c_out = st.columns([3.2, 0.7, 0.7], vertical_alignment="center")
         with c_usr:
-            st.markdown(f"<div style='font-size:0.84rem; opacity:0.85;'>👤 <b>{html.escape(current_user)}</b></div>", unsafe_allow_html=True)
+            st.markdown(
+                f"<div style='display:flex; align-items:center; gap:0.35rem; font-size:0.84rem; opacity:0.85;'>"
+                f"<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+                f"<path d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg>"
+                f"<b>{html.escape(current_user)}</b></div>",
+                unsafe_allow_html=True,
+            )
         with c_sync:
             if st.button("", icon=":material/sync:", key="reload_drive_btn", help="Sincronizar"):
                 st.session_state.app_data = ensure_structure_and_load()
@@ -549,10 +576,10 @@ with c_edit:
                 st.session_state.current_user = None
                 st.rerun()
 
-        # 1. Desplegable de listas con st.expander
+        # 1. Desplegable de listas con st.expander (iconos de línea)
         expand_lists = (st.session_state.list_menu_panel == "new") or (st.session_state.confirm_delete_lid is not None)
-        with st.expander(f"📋 {active_list_name}", expanded=expand_lists):
-            if st.button("➕ Nueva lista", key="btn_open_new_list", use_container_width=True):
+        with st.expander(active_list_name, icon=":material/list_alt:", expanded=expand_lists):
+            if st.button("Nueva lista", icon=":material/add:", key="btn_open_new_list", use_container_width=True):
                 st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "new" else "new"
                 st.session_state.confirm_delete_lid = None
                 st.rerun()
@@ -626,9 +653,45 @@ with c_edit:
                             st.session_state.confirm_delete_lid = None
                             st.rerun()
 
-        # 2. Asistente
+        # 2. Asistente: iconos de línea en una sola fila con texto debajo centrado
         st.divider()
         st.markdown("**Asistente**")
+        st.markdown('<span class="asistente-row"></span>', unsafe_allow_html=True)
+
+        c_as1, c_as2, c_as3 = st.columns(3, vertical_alignment="center")
+        with c_as1:
+            if st.button(
+                "Lo más comprado",
+                icon=":material/leaderboard:",
+                key="btn_open_top50",
+                type="primary" if st.session_state.list_menu_panel == "top50" else "secondary",
+                use_container_width=True,
+                help="Top 50 productos más comprados",
+            ):
+                st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "top50" else "top50"
+                st.rerun()
+        with c_as2:
+            if st.button(
+                "Lista inteligente",
+                icon=":material/auto_awesome:",
+                key="btn_open_smart",
+                type="primary" if st.session_state.list_menu_panel == "smart" else "secondary",
+                use_container_width=True,
+                help="Sugerencia según frecuencia y ritmo de compra",
+            ):
+                st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "smart" else "smart"
+                st.rerun()
+        with c_as3:
+            if st.button(
+                "Recuperar lista",
+                icon=":material/history:",
+                key="btn_open_recover",
+                type="primary" if st.session_state.list_menu_panel == "recover" else "secondary",
+                use_container_width=True,
+                help="Recuperar lista activa o eliminada",
+            ):
+                st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "recover" else "recover"
+                st.rerun()
 
         def render_asistente_panel(panel_id, default_name, generator_fn, caption=None):
             if caption:
@@ -654,31 +717,21 @@ with c_edit:
                     st.session_state.list_menu_panel = None
                     st.rerun()
 
-        if st.button("🏆 Lo más comprado (50)", key="btn_open_top50", use_container_width=True):
-            st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "top50" else "top50"
-            st.rerun()
         if st.session_state.list_menu_panel == "top50":
             render_asistente_panel(
                 "top50",
                 f"Lo más comprado {datetime.now().strftime('%d/%m/%y')}",
                 lambda: generar_items_mas_comprado(data, current_user),
+                caption="50 productos más comprados.",
             )
-
-        if st.button("🧠 Lista inteligente", key="btn_open_smart", use_container_width=True):
-            st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "smart" else "smart"
-            st.rerun()
-        if st.session_state.list_menu_panel == "smart":
+        elif st.session_state.list_menu_panel == "smart":
             render_asistente_panel(
                 "smart",
                 f"Compra inteligente {datetime.now().strftime('%d/%m/%y')}",
                 lambda: generar_items_inteligente(data, current_user),
                 caption="Calculada según tu frecuencia y ritmo de compra.",
             )
-
-        if st.button("♻️ Recuperar lista", key="btn_open_recover", use_container_width=True):
-            st.session_state.list_menu_panel = None if st.session_state.list_menu_panel == "recover" else "recover"
-            st.rerun()
-        if st.session_state.list_menu_panel == "recover":
+        elif st.session_state.list_menu_panel == "recover":
             fuentes_rec = {
                 f"ACT|{lid}": f"[Activa] {linfo['name']} ({len(linfo['items'])} prod.)"
                 for lid, linfo in user_lists.items() if linfo.get("items")
@@ -722,16 +775,16 @@ with c_edit:
                     placeholder="Selecciona usuarios...",
                     key=f"ms_share_users_{share_lid}",
                 )
-                if st.button("Guardar compartidos", key="save_share_btn", use_container_width=True):
+                if st.button("Guardar compartidos", icon=":material/share:", key="save_share_btn", use_container_width=True):
                     target_list_obj["shared_with"] = list(selected_share_users)
                     save_data()
                     st.success("Permisos actualizados")
                     st.rerun()
 
-        # 4. Archivar comprados en Historial
+        # 4. Archivar comprados en Historial (icono de línea)
         if can_edit_list and st.session_state.vista == "lista" and any(v.get("checked") for v in active_items.values()):
             st.divider()
-            if st.button("📦 Archivar y vaciar comprados", type="primary", key="archive_checked", use_container_width=True):
+            if st.button("Archivar y vaciar comprados", icon=":material/inventory_2:", type="primary", key="archive_checked", use_container_width=True):
                 compra_id = f"C_{uuid.uuid4().hex[:6]}"
                 fecha_hoy = datetime.now().strftime("%Y-%m-%d")
                 data["history"].extend([
@@ -783,7 +836,7 @@ with c_act2:
 
 with c_act3:
     cat_type = "primary" if st.session_state.group_by_cat else "secondary"
-    if st.button("", icon=":material/folder:", key="btn_group_cat", type=cat_type, help="Agrupar por categorías"):
+    if st.button("", icon=":material/label:", key="btn_group_cat", type=cat_type, help="Agrupar por categorías"):
         st.session_state.group_by_cat = not st.session_state.group_by_cat
         data["users"][current_user]["agrupar_cat"] = st.session_state.group_by_cat
         save_users_to_sheets(data["users"])
@@ -857,7 +910,7 @@ def adjust_item_qty(name, delta, is_catalog):
         save_data()
         st.rerun()
 
-# --- RENDERIZADO DE PRODUCTOS ---
+# --- RENDERIZADO DE PRODUCTOS (iconos de producto en color) ---
 def render_product_list_mode(items_dict, is_catalog=False):
     prefix = "cat" if is_catalog else "lst"
     for name, info in items_dict.items():
@@ -910,7 +963,7 @@ def render_product_grid_mode(items_dict, is_catalog=False):
                     unsafe_allow_html=True,
                 )
                 if not is_catalog and st.session_state.modo_compra and can_edit_list:
-                    if st.button("En carrito ✓" if checked else "Marcar", key=f"gchk_{skey}", use_container_width=True):
+                    if st.button("En carrito", icon=":material/check:", key=f"gchk_{skey}", use_container_width=True) if checked else st.button("Marcar", key=f"gchk_{skey}", use_container_width=True):
                         active_items[name]["checked"] = not checked
                         save_data()
                         st.rerun()
