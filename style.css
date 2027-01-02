@@ -26,13 +26,13 @@ section[data-testid="stMain"],
     overflow-x: hidden !important;
 }
 
-/* Eliminar el hueco superior y el gap por defecto (1rem) de TODOS los bloques verticales principales */
-[data-testid="stAppViewContainer"] [data-testid="stVerticalBlock"] {
+/* Eliminar el hueco superior y el gap por defecto únicamente en el contenedor principal de la página */
+[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] {
     gap: 0 !important;
 }
 
 /* Ocultar el contenedor vacío que genera el st.markdown("<style>...") inicial */
-[data-testid="stMainBlockContainer"] [data-testid="stElementContainer"]:first-child {
+[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:first-child {
     display: none !important;
 }
 
