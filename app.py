@@ -1,8 +1,9 @@
 import streamlit as st
-import json
+import pandas as pd
 import os
 import re
 import html
+from streamlit_gsheets import GSheetsConnection
 
 from iconos import get_ico, EMOJIS_SUGERIDOS
 
@@ -13,8 +14,6 @@ css_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css")
 if os.path.exists(css_path):
     with open(css_path, "r", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
-
-DATA_FILE = "datos_compra.json"
 
 CATEGORIAS = [
     "Frutas y Verduras", "Carnicería y Pescadería", "Lácteos y Huevos",
@@ -46,18 +45,65 @@ CATALOGO_INICIAL = {
     "Detergente": {"icon": "🧼", "cat": "Limpieza y Hogar"},
 }
 
+conn = st.connection("gsheets", type=GSheetsConnection)
+
+def parse_bool(val):
+    if isinstance(val, bool):
+        return val
+    s = str(val).strip().upper()
+    return s in ("TRUE", "1", "SI", "SÍ", "YES", "VERDADERO")
+
 def load_data():
-    if os.path.exists(DATA_FILE):
-        try:
-            with open(DATA_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                if "lists" in data and "catalog" in data:
-                    return data
-        except Exception:
-            pass
-    return {
-        "active_list": "Supermercado",
-        "lists": {
+    lists_dict = {}
+    catalog_dict = {}
+    need_init_save = False
+
+    # 1. Leer pestaña Catalogo
+    try:
+        df_cat = conn.read(worksheet="Catalogo", ttl=0)
+        if df_cat is not None and not df_cat.empty:
+            df_cat = df_cat.fillna("")
+            for _, row in df_cat.iterrows():
+                prod = str(row.get("Producto", "")).strip()
+                if prod:
+                    ico = str(row.get("Icono", "")).strip() or get_ico(prod)
+                    cat = str(row.get("Categoria", "")).strip() or "Otros"
+                    if cat not in CATEGORIAS:
+                        cat = "Otros"
+                    catalog_dict[prod] = {"icon": ico, "cat": cat}
+    except Exception:
+        pass
+
+    if not catalog_dict:
+        catalog_dict = CATALOGO_INICIAL.copy()
+        need_init_save = True
+
+    # 2. Leer pestaña Listas
+    try:
+        df_lst = conn.read(worksheet="Listas", ttl=0)
+        if df_lst is not None and not df_lst.empty:
+            df_lst = df_lst.fillna("")
+            for _, row in df_lst.iterrows():
+                lname = str(row.get("Lista", "")).strip()
+                prod = str(row.get("Producto", "")).strip()
+                if not lname:
+                    continue
+                if lname not in lists_dict:
+                    lists_dict[lname] = {}
+                if prod:
+                    try:
+                        qty = int(float(row.get("Cantidad", 1)))
+                        if qty < 1:
+                            qty = 1
+                    except Exception:
+                        qty = 1
+                    checked = parse_bool(row.get("Comprado", False))
+                    lists_dict[lname][prod] = {"qty": qty, "checked": checked}
+    except Exception:
+        pass
+
+    if not lists_dict:
+        lists_dict = {
             "Supermercado": {
                 "Leche": {"qty": 2, "checked": False},
                 "Huevos": {"qty": 1, "checked": False},
@@ -68,13 +114,58 @@ def load_data():
                 "Plátanos": {"qty": 6, "checked": False},
                 "Tomates": {"qty": 4, "checked": False},
             }
-        },
-        "catalog": CATALOGO_INICIAL.copy()
+        }
+        need_init_save = True
+
+    data_obj = {
+        "active_list": list(lists_dict.keys())[0],
+        "lists": lists_dict,
+        "catalog": catalog_dict
     }
 
+    if need_init_save:
+        try:
+            save_data_to_sheets(data_obj)
+        except Exception:
+            pass
+
+    return data_obj
+
+def save_data_to_sheets(data_obj):
+    # Guardar Catalogo
+    cat_rows = []
+    for prod, meta in data_obj["catalog"].items():
+        cat_rows.append({
+            "Producto": prod,
+            "Icono": meta.get("icon", "🛒"),
+            "Categoria": meta.get("cat", "Otros")
+        })
+    df_cat = pd.DataFrame(cat_rows, columns=["Producto", "Icono", "Categoria"])
+    conn.update(worksheet="Catalogo", data=df_cat)
+
+    # Guardar Listas
+    list_rows = []
+    for lname, items in data_obj["lists"].items():
+        if not items:
+            list_rows.append({
+                "Lista": lname,
+                "Producto": "",
+                "Cantidad": 0,
+                "Comprado": False
+            })
+        else:
+            for prod, info in items.items():
+                list_rows.append({
+                    "Lista": lname,
+                    "Producto": prod,
+                    "Cantidad": int(info.get("qty", 1)),
+                    "Comprado": bool(info.get("checked", False))
+                })
+    df_lst = pd.DataFrame(list_rows, columns=["Lista", "Producto", "Cantidad", "Comprado"])
+    conn.update(worksheet="Listas", data=df_lst)
+
 def save_data():
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(st.session_state.app_data, f, ensure_ascii=False, indent=2)
+    save_data_to_sheets(st.session_state.app_data)
 
 if "app_data" not in st.session_state:
     st.session_state.app_data = load_data()
@@ -125,7 +216,6 @@ with c_edit:
             if st.button(label_btn, key=f"sel_list_{lname}", use_container_width=True):
                 data["active_list"] = lname
                 st.session_state.vista = "lista"
-                save_data()
                 st.rerun()
 
         st.divider()
@@ -172,6 +262,11 @@ with c_menu:
         grp = st.toggle("Agrupar por categorías", value=st.session_state.group_by_cat, key="tog_cat")
         if grp != st.session_state.group_by_cat:
             st.session_state.group_by_cat = grp
+            st.rerun()
+
+        st.divider()
+        if st.button("Recargar de Drive", key="reload_drive_btn", use_container_width=True):
+            st.session_state.app_data = load_data()
             st.rerun()
 
         if st.session_state.vista == "lista" and any(v.get("checked") for v in active_items.values()):
@@ -332,9 +427,6 @@ def render_product_grid_mode(items_dict, is_catalog=False):
     if not names:
         return
 
-    # Un único bloque de tarjetas para que CSS Grid reparta automáticamente
-    # tantas columnas de 106px como quepan en el ancho (vertical u horizontal)
-    # y deje el espacio sobrante equilibrado a ambos lados.
     with st.container():
         st.markdown('<span class="icon-grid-wrap-marker"></span>', unsafe_allow_html=True)
         for name in names:
