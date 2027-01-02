@@ -813,10 +813,8 @@ hr {
 }
 
 /* Botón Marcar / En carrito cuando está en modo compra */
-div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card)
-> [data-testid="stElementContainer"] [data-testid="stButton"],
-div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card)
-> [data-testid="stElementContainer"] [data-testid="stButton"] button {
+div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card) > [data-testid="stElementContainer"] [data-testid="stButton"],
+div[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .icon-card) > [data-testid="stElementContainer"] [data-testid="stButton"] button {
     width: 92px !important;
     min-width: 92px !important;
     max-width: 92px !important;
@@ -835,7 +833,7 @@ div[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] {
     gap: 6px !important;
 }
 
-/* 1. Primera línea del popover: usuario con icono a la izquierda + sincronizar y salir limpios a la derecha */
+/* 1. Cabecera de usuario limpia: icono y nombre a la izquierda, Sincronizar y Salir sin borde a la derecha */
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) {
     display: flex !important;
     flex-direction: row !important;
@@ -850,6 +848,9 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popov
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) > div:nth-child(1) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
 }
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) > div:nth-child(2),
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) > div:nth-child(3) {
@@ -858,25 +859,35 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popov
     min-width: 30px !important;
     max-width: 30px !important;
     display: flex !important;
+    align-items: center !important;
     justify-content: flex-end !important;
 }
 .popover-user-label {
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: flex-start !important;
     gap: 6px !important;
-    font-size: 0.86rem !important;
+    font-size: 0.88rem !important;
     font-weight: 700 !important;
     color: var(--text-color, inherit) !important;
-    opacity: 0.88;
+    opacity: 0.9;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
-div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) button {
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) button,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) button:hover,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) button:focus,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popover-user-marker) button:active {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
+    outline: none !important;
     padding: 0 !important;
     margin: 0 !important;
     width: 30px !important;
     min-width: 30px !important;
+    max-width: 30px !important;
     height: 28px !important;
     min-height: 28px !important;
     display: flex !important;
@@ -900,7 +911,7 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.popov
     display: none !important;
 }
 
-/* 2. Filas limpias sin perfilar dentro del desplegable "Lista activa" */
+/* 2. Filas limpias en el desplegable "Lista activa": sin bordes, fondos ni perfiles */
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) {
     display: flex !important;
     flex-direction: row !important;
@@ -910,6 +921,8 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-
     gap: 4px !important;
     margin: 0 !important;
     padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
 }
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) > div:nth-child(1),
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) > div:nth-child(3) {
@@ -917,21 +930,30 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-
     width: 28px !important;
     min-width: 28px !important;
     max-width: 28px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) > div:nth-child(2) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
 }
 
-/* Botones selector y papelera limpios sin bordes */
-div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) button {
+/* Selector circular y papelera sin bordes, fondos ni perfiles */
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) button,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) button:hover,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) button:focus,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) button:active,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) button:disabled {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
+    outline: none !important;
     padding: 0 !important;
     margin: 0 !important;
     width: 28px !important;
     min-width: 28px !important;
+    max-width: 28px !important;
     height: 28px !important;
     min-height: 28px !important;
     display: flex !important;
@@ -944,33 +966,47 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-
     display: none !important;
 }
 
-/* Campo de nombre de lista limpio y sin perfilar hasta tocarlo */
+/* Campo de texto editable totalmente limpio hasta que se toca para editarlo */
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) [data-testid="stTextInput"],
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) [data-testid="stTextInput"] > div,
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) [data-baseweb="input"],
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) [data-baseweb="base-input"] {
     background: transparent !important;
+    background-color: transparent !important;
     border: none !important;
     box-shadow: none !important;
+    outline: none !important;
     padding: 0 !important;
+    margin: 0 !important;
     min-height: 28px !important;
     height: 28px !important;
 }
-div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) input {
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) input,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) input:hover,
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) input:disabled {
     background: transparent !important;
+    background-color: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    padding: 0 2px !important;
+    outline: none !important;
+    padding: 0 4px !important;
     height: 28px !important;
     min-height: 28px !important;
     font-size: 0.88rem !important;
     font-weight: 600 !important;
     color: var(--text-color, inherit) !important;
+    -webkit-text-fill-color: var(--text-color, inherit) !important;
 }
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) [data-baseweb="input"]:focus-within,
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.list-item-clean-row) input:focus {
-    background: rgba(130, 140, 150, 0.1) !important;
+    background: rgba(130, 140, 150, 0.12) !important;
+    background-color: rgba(130, 140, 150, 0.12) !important;
     border-radius: 6px !important;
+    box-shadow: none !important;
+    border: none !important;
 }
 
-/* 3. Botones del Asistente: en una misma línea, icono >=25px arriba y texto centrado debajo en 1 o 2 líneas */
+/* 3. Botones del Asistente en línea con iconos de 26 px arriba y texto centrado debajo en 1 o 2 líneas */
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) {
     display: flex !important;
     flex-direction: row !important;
@@ -982,6 +1018,14 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asist
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) > div {
     flex: 1 1 0% !important;
     min-width: 0 !important;
+    display: flex !important;
+}
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) [data-testid="stVerticalBlock"],
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) [data-testid="stElementContainer"],
+div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) [data-testid="stButton"] {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
 }
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) button {
     display: flex !important;
@@ -990,8 +1034,8 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asist
     justify-content: center !important;
     text-align: center !important;
     width: 100% !important;
-    height: auto !important;
-    min-height: 4.5rem !important;
+    height: 100% !important;
+    min-height: 4.6rem !important;
     padding: 0.45rem 0.25rem !important;
     gap: 0.3rem !important;
     border-radius: 12px !important;
@@ -1001,17 +1045,23 @@ div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asist
     font-size: 26px !important;
     width: 26px !important;
     height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
     line-height: 26px !important;
     margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) button > div,
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) button div[data-testid="stMarkdownContainer"],
 div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"]:has(.asistente-row) button p {
-    font-size: 0.75rem !important;
+    font-size: 0.74rem !important;
     font-weight: 600 !important;
     line-height: 1.15 !important;
     margin: 0 !important;
     padding: 0 !important;
+    width: 100% !important;
     text-align: center !important;
     white-space: normal !important;
     word-break: break-word !important;
