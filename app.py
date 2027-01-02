@@ -62,6 +62,16 @@ def parse_bool(val):
 def slugify(text):
     return re.sub(r'[^a-zA-Z0-9]', '_', str(text))
 
+def safe_write_worksheet(worksheet_name, df):
+    """Actualiza una pestaña o la crea automáticamente si no existe en Google Sheets."""
+    try:
+        conn.update(worksheet=worksheet_name, data=df)
+    except Exception as e:
+        if "WorksheetNotFound" in type(e).__name__ or "WorksheetNotFound" in str(e):
+            conn.create(worksheet=worksheet_name, data=df)
+        else:
+            raise e
+
 # --- AUTO-MIGRACIÓN Y CARGA DE DATOS ---
 def ensure_structure_and_load():
     # 1. Leer o inicializar Usuarios
@@ -215,7 +225,7 @@ def ensure_structure_and_load():
     if need_hist_save:
         df_h_init = pd.DataFrame(columns=["Compra_ID", "Fecha_Compra", "Usuario", "Lista_Origen", "Producto", "Cantidad"])
         try:
-            conn.update(worksheet="Historial", data=df_h_init)
+            safe_write_worksheet("Historial", df_h_init)
         except Exception:
             pass
 
@@ -242,7 +252,7 @@ def save_users_to_sheets(users_dict):
             "Ultima_Lista_ID": info.get("ultima_lista_id", "")
         })
     df_u = pd.DataFrame(rows, columns=["Usuario", "Password_Hash", "Ultima_Vista", "Agrupar_Cat", "Ultima_Lista_ID"])
-    conn.update(worksheet="Usuarios", data=df_u)
+    safe_write_worksheet("Usuarios", df_u)
 
 def save_all_to_sheets(data_obj, save_users=True):
     if save_users:
@@ -257,7 +267,7 @@ def save_all_to_sheets(data_obj, save_users=True):
             "Categoria": meta.get("cat", "Otros")
         })
     df_cat = pd.DataFrame(cat_rows, columns=["Producto", "Icono", "Categoria"])
-    conn.update(worksheet="Catalogo", data=df_cat)
+    safe_write_worksheet("Catalogo", df_cat)
 
     # Listas
     list_rows = []
@@ -286,11 +296,11 @@ def save_all_to_sheets(data_obj, save_users=True):
                     "Comprado": bool(info.get("checked", False))
                 })
     df_lst = pd.DataFrame(list_rows, columns=["Lista_ID", "Nombre_Lista", "Propietario", "Compartido_Con", "Producto", "Cantidad", "Comprado"])
-    conn.update(worksheet="Listas", data=df_lst)
+    safe_write_worksheet("Listas", df_lst)
 
 def save_history_to_sheets(history_rows):
     df_h = pd.DataFrame(history_rows, columns=["Compra_ID", "Fecha_Compra", "Usuario", "Lista_Origen", "Producto", "Cantidad"])
-    conn.update(worksheet="Historial", data=df_h)
+    safe_write_worksheet("Historial", df_h)
 
 def save_data(include_users=False):
     save_all_to_sheets(st.session_state.app_data, save_users=include_users)
